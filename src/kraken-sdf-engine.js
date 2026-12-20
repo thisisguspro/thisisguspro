@@ -64,7 +64,8 @@ export function initKrakenEngine(canvas, stageEl) {
     float noise(vec2 p) {
       vec2 i = floor(p);
       vec2 f = fract(p);
-      vec2 u = f * f * (3.0 - 2.0 * f);
+      // Quintic Hermite curve eliminates all grid/block derivative seams on smooth surfaces
+      vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
       return mix(
         mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
         mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
@@ -230,29 +231,31 @@ export function initKrakenEngine(canvas, stageEl) {
         if (edge > 0.001) {
           float depthIn = clamp(-dOcto / (0.095 * hScale), 0.0, 1.0);
           float rim = pow(1.0 - depthIn, 2.3);
-          // Animated chromatophore skin pulse wave traveling down tentacles
-          float wave = 0.5 + 0.5 * sin(length(hp) * 26.0 - t * 3.4 + f * 4.5);
-          float spots = pow(noise(hp * 24.0 + vec2(t * 0.35, -t * 0.25)), 2.4);
+          // Smooth organic bioluminescent chromatophore shimmer (zero blocky grid artifacts)
+          float wave = 0.5 + 0.5 * sin(length(hp) * 24.0 - t * 3.2 + f * 3.5);
+          float spots = pow(0.5 + 0.5 * sin(hp.x * 46.0 + t * 0.9) * cos(hp.y * 46.0 - t * 0.7), 3.0) * 0.55;
 
-          vec3 skinCoreDark = mix(vec3(0.02, 0.18, 0.24), vec3(0.01, 0.44, 0.44), depthIn * 0.7 + wave * 0.3);
-          vec3 skinCoreLight = mix(vec3(0.04, 0.22, 0.26), vec3(0.00, 0.46, 0.44), depthIn * 0.65 + wave * 0.35);
+          vec3 skinCoreDark = mix(vec3(0.015, 0.16, 0.23), vec3(0.005, 0.42, 0.43), depthIn * 0.7 + wave * 0.3);
+          vec3 skinCoreLight = mix(vec3(0.03, 0.20, 0.25), vec3(0.00, 0.45, 0.43), depthIn * 0.65 + wave * 0.35);
           vec3 skin = mix(skinCoreDark, skinCoreLight, theme);
 
           // Glowing rim light + bioluminescent spots + sucker highlights
-          skin += chromo * (rim * 0.95 + spots * 0.35 + min(suckers, 1.5) * 0.32);
+          skin += chromo * (rim * 0.95 + spots * 0.28 + min(suckers, 1.5) * 0.30);
           // Specular highlight toward cursor
           float cursorLit = clamp(dot(normalize(hp + 0.0001), normalize(uMouse.xy - hPos + 0.0001)) * 0.5 + 0.5, 0.0, 1.0);
           skin += vec3(0.75, 1.0, 0.96) * pow(rim, 2.2) * cursorLit * 0.42;
 
-          // Expressive iconic GusPro eyes tracking cursor gently
-          vec2 lookOff = clamp((uMouse.xy - hPos) * 0.025, vec2(-0.007), vec2(0.007)) * hScale;
-          vec2 eyeL = hp - vec2(-0.036 * hScale, -0.004 * hScale);
-          vec2 eyeR = hp - vec2( 0.036 * hScale, -0.004 * hScale);
-          float dEye = min(length(eyeL * vec2(1.0, 1.25)), length(eyeR * vec2(1.0, 1.25))) - 0.019 * hScale;
-          float dPupil = min(length(eyeL - lookOff), length(eyeR - lookOff)) - 0.0085 * hScale;
-          float eyeMask = smoothstep(0.003, -0.002, dEye);
-          float pupilMask = smoothstep(0.0025, -0.0015, dPupil);
-          vec3 eyeCol = mix(vec3(0.86, 1.0, 0.98), vec3(0.02, 0.05, 0.09), pupilMask);
+          // Sleek angled cyber-bioluminescent GusPro eyes tracking cursor smoothly
+          vec2 lookOff = clamp((uMouse.xy - hPos) * 0.020, vec2(-0.006), vec2(0.006)) * hScale;
+          vec2 eyeL = hp - vec2(-0.035 * hScale, 0.006 * hScale);
+          vec2 eyeR = hp - vec2( 0.035 * hScale, 0.006 * hScale);
+          vec2 rotL = vec2(eyeL.x * 0.94 - eyeL.y * 0.34, eyeL.x * 0.34 + eyeL.y * 0.94);
+          vec2 rotR = vec2(eyeR.x * 0.94 + eyeR.y * 0.34, -eyeR.x * 0.34 + eyeR.y * 0.94);
+          float dEye = min(length(rotL * vec2(0.85, 1.45)), length(rotR * vec2(0.85, 1.45))) - 0.016 * hScale;
+          float dPupil = min(length(eyeL - lookOff), length(eyeR - lookOff)) - 0.0065 * hScale;
+          float eyeMask = smoothstep(0.0025, -0.002, dEye);
+          float pupilMask = smoothstep(0.0022, -0.0015, dPupil);
+          vec3 eyeCol = mix(vec3(0.015, 0.055, 0.09), vec3(0.78, 1.0, 0.97), pupilMask);
           skin = mix(skin, eyeCol, eyeMask);
 
           col = mix(col, skin, edge * mix(0.95, 0.90, theme));
@@ -446,7 +449,7 @@ export function initKrakenEngine(canvas, stageEl) {
       const rect = stageEl.getBoundingClientRect();
       if (rect.width > 40 && rect.height > 40) {
         const cx = rect.left + rect.width * 0.5;
-        const cy = rect.top + rect.height * 0.42;
+        const cy = rect.top + rect.height * 0.33;
         const pt = toAspect(cx, cy);
         // Smoothly stay pinned to the hero stage while visible, or drift softly as a corner companion when scrolled down
         const heroVis = Math.max(0, Math.min(1, (rect.bottom + 80) / Math.max(rect.height, 1)));

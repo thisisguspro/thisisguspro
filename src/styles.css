@@ -363,14 +363,14 @@ h1 {
 /* Hero Octopus Stage — Transparent window into the live GPU SDF creature + Instant SVG Poster */
 .hero-stage {
   position: relative;
-  min-height: 410px;
+  min-height: 455px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 20px;
+  padding: 18px;
   border-radius: 22px;
   border: 1px dashed var(--border);
-  background: radial-gradient(circle at 50% 44%, color-mix(in srgb, var(--cyan) 10%, transparent), transparent 68%);
+  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--cyan) 10%, transparent), transparent 66%);
 }
 
 .octo-poster {
@@ -441,6 +441,7 @@ html.webgl-live .octo-poster {
 /* Sections & Scroll Reveal Choreography */
 section {
   padding: 40px 0;
+  scroll-margin-top: 96px;
 }
 
 .reveal {
