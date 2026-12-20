@@ -42,7 +42,6 @@ const SAME_AS_LINKS = [
   "https://twitter.com/ThisisGusPro",
   "https://www.facebook.com/ThisIsGusPro",
   "https://www.linkedin.com/in/gustavo-maredraco-costa/",
-  "https://discord.gg/XUmKqQUEhh",
   "https://anime-universe-6921.myshopify.com",
   "https://animeuniverse3.lojavirtualnuvem.com.br",
   "https://paypal.me/thisisguspro",
@@ -85,6 +84,21 @@ function unescXml(str) {
     .replace(/&#39;/g, "'");
 }
 
+function cleanVideoDescription(raw) {
+  const lines = String(raw || "")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => {
+      if (!l) return false;
+      if (/discord/i.test(l)) return false;
+      if (/^https?:\/\/\S+$/i.test(l)) return false;
+      if (/^(visit our site|follow us|subscribe|join our)/i.test(l)) return false;
+      if (/^(#\S+[\s,]*)+$/.test(l)) return false;
+      return true;
+    });
+  return lines.join(" ").trim();
+}
+
 function parseYouTubeAtom(xmlText) {
   const entries = [];
   const entryMatches = xmlText.match(/<entry>[\s\S]*?<\/entry>/g) || [];
@@ -100,10 +114,10 @@ function parseYouTubeAtom(xmlText) {
     entries.push({
       id: videoId,
       title: unescXml((titleM && titleM[1]) || "GusPro Video").trim(),
-      description: unescXml((descM && descM[1]) || "").trim(),
+      description: cleanVideoDescription(unescXml((descM && descM[1]) || "")),
       thumbnail: (thumbM && thumbM[1]) || `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
       publishedAt: (pubM && pubM[1]) || "",
-      author: unescXml((authorM && authorM[1]) || "This Is Gus Pro").trim(),
+      author: unescXml((authorM && authorM[1]) || "ThisIsGusPro").trim(),
       url: `https://www.youtube.com/watch?v=${videoId}`,
     });
   }
@@ -181,7 +195,7 @@ function buildJsonLd(videos) {
     graph.push({
       "@type": "ItemList",
       "@id": `${SITE_URL}/#videos`,
-      name: "This Is Gus Pro — ProTips & University Lessons",
+      name: "ThisIsGusPro — ProTips & University Lessons",
       numberOfItems: videos.length,
       itemListElement: videos.map((v, idx) => ({
         "@type": "ListItem",
@@ -189,7 +203,7 @@ function buildJsonLd(videos) {
         item: {
           "@type": "VideoObject",
           name: v.title,
-          description: v.description || `${v.title} — This Is Gus Pro ProTips lesson.`,
+          description: v.description || `${v.title} — ThisIsGusPro ProTips lesson.`,
           thumbnailUrl: [v.thumbnail],
           uploadDate: v.publishedAt || undefined,
           contentUrl: v.url,
@@ -218,7 +232,7 @@ function renderVideoCards(videos) {
           <div class="video-body">
             ${v.publishedAt ? `<div class="video-date">${esc(formatDate(v.publishedAt))}</div>` : ""}
             <h3 class="video-title">${esc(v.title)}</h3>
-            <p class="video-desc">${esc(v.description || "Watch this lesson from the official This Is Gus Pro ProTips playlist.")}</p>
+            <p class="video-desc">${esc(v.description || "Watch this lesson from the official ThisIsGusPro ProTips playlist.")}</p>
             <div class="card-actions">
               <button type="button" class="btn btn-primary btn-burst" data-video-id="${esc(v.id)}" data-video-title="${esc(v.title)}" data-i18n="watchHere">Watch Here</button>
               <a class="btn btn-secondary" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" data-i18n="openYoutube">YouTube</a>
@@ -484,7 +498,6 @@ ${buildJsonLd(videos)}
         </div>
         <div class="eco-row">
           <a class="eco-chip" href="https://www.youtube.com/@ThisIsGusPro" target="_blank" rel="noopener noreferrer"><strong>YouTube</strong><span>@ThisIsGusPro</span></a>
-          <a class="eco-chip" href="https://discord.gg/XUmKqQUEhh" target="_blank" rel="noopener noreferrer"><strong>Discord</strong><span>Community HQ</span></a>
           <a class="eco-chip" href="https://anime-universe-6921.myshopify.com" target="_blank" rel="noopener noreferrer"><strong>Anime Universe</strong><span>US &amp; Canada</span></a>
           <a class="eco-chip" href="https://animeuniverse3.lojavirtualnuvem.com.br" target="_blank" rel="noopener noreferrer"><strong>Anime Universe</strong><span>Loja Brasil</span></a>
           <a class="eco-chip" href="https://www.instagram.com/thisisguspro/" target="_blank" rel="noopener noreferrer"><strong>Instagram</strong><span>@thisisguspro</span></a>
@@ -513,7 +526,7 @@ ${buildJsonLd(videos)}
         <strong id="videoModalTitle">GusPro Video</strong>
         <button id="videoModalClose" type="button" class="pill-btn" aria-label="Close video player">Close (ESC)</button>
       </div>
-      <iframe id="videoModalFrame" class="modal-frame" src="about:blank" title="This Is Gus Pro Video Player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <iframe id="videoModalFrame" class="modal-frame" src="about:blank" title="ThisIsGusPro Video Player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
     </div>
   </div>
 
@@ -609,13 +622,12 @@ Sitemap: ${SITE_URL}/sitemap.xml
 ## About
 - **Creator:** Gustavo (ThisIsGusPro / GusPro)
 - **Focus:** Practical AI workflows, tech tutorials, University video lessons, and independent bilingual (English / Portuguese) web projects and stores across the United States and Brazil.
-- **Official Contact:** contact@thisisguspro.com / thisisguspro@gmail.com
+- **Official Contact:** thisisguspro@gmail.com
 
 ## Official Links & Ecosystem
 - Official Hub: ${SITE_URL}/
 - YouTube Channel: https://www.youtube.com/@ThisIsGusPro
 - YouTube ProTips & University Playlist: ${PLAYLIST_URL}
-- Discord Community: https://discord.gg/XUmKqQUEhh
 - Instagram: https://www.instagram.com/thisisguspro/
 - X / Twitter: https://twitter.com/ThisisGusPro
 - Facebook: https://www.facebook.com/ThisIsGusPro
@@ -623,7 +635,7 @@ Sitemap: ${SITE_URL}/sitemap.xml
 - Anime Universe (US & Canada): https://anime-universe-6921.myshopify.com
 - Anime Universe (Brasil): https://animeuniverse3.lojavirtualnuvem.com.br
 
-## Verified Ways to Support This Is Gus Pro
+## Verified Ways to Support ThisIsGusPro
 - Stripe (Card / Klarna / Amazon Pay): ${DONATIONS.stripeUrl}
 - PayPal: ${DONATIONS.paypalUrl}
 - PIX (Brazil): ${DONATIONS.pixKey}
@@ -649,13 +661,13 @@ ${videoLines || "- See YouTube playlist: " + PLAYLIST_URL}
       heading: "Privacy Policy (US CCPA/CPRA & Brazil LGPD)",
       bodyHtml: `
         <p><strong>Effective Date:</strong> ${today}</p>
-        <p><strong>thisisguspro.com</strong> is a static informational creator hub operated by Gustavo (This Is Gus Pro). We do not run behavioral ad trackers, do not sell personal data, and do not store payment card numbers on this website.</p>
+        <p><strong>thisisguspro.com</strong> is a static informational creator hub operated by Gustavo (ThisIsGusPro). We do not run behavioral ad trackers, do not sell personal data, and do not store payment card numbers on this website.</p>
         <h2>1. Data We Collect</h2>
         <p>This website stores only your optional language (EN/PT-BR), theme (Abyss/Daylight), and privacy notice dismissal locally in your browser's <code>localStorage</code>. All voluntary creator contributions occur directly on third-party payment platforms (Stripe, PayPal, Cash App, Venmo, PIX, or Zelle) under their respective privacy policies.</p>
         <h2>2. Embedded Video Privacy</h2>
         <p>YouTube lessons load using Google's privacy-enhanced domain (<code>youtube-nocookie.com</code>) only when you explicitly click to play a video.</p>
         <h2>3. Your CCPA/CPRA &amp; LGPD Rights</h2>
-        <p>Under the California Consumer Privacy Act (CCPA/CPRA) and Brazil's Lei Geral de Protecao de Dados (LGPD, Law 13.709/2018), you may request access, correction, or deletion of any correspondence emailed to us at any time via our <a href="/data-deletion.html">Data Deletion page</a> or by emailing <a href="mailto:contact@thisisguspro.com">contact@thisisguspro.com</a>.</p>`,
+        <p>Under the California Consumer Privacy Act (CCPA/CPRA) and Brazil's Lei Geral de Protecao de Dados (LGPD, Law 13.709/2018), you may request access, correction, or deletion of any correspondence emailed to us at any time via our <a href="/data-deletion.html">Data Deletion page</a> or by emailing <a href="mailto:thisisguspro@gmail.com">thisisguspro@gmail.com</a>.</p>`,
     }),
     "utf-8"
   );
@@ -669,9 +681,9 @@ ${videoLines || "- See YouTube playlist: " + PLAYLIST_URL}
       bodyHtml: `
         <p><strong>Effective Date:</strong> ${today}</p>
         <h2>1. Educational Content &amp; AI Disclosure</h2>
-        <p>Videos and tutorials published under This Is Gus Pro and ProTips are provided for general educational and informational purposes. Certain lessons utilize AI presenter avatars (such as HeyGen) and AI-assisted production workflows clearly disclosed as part of the GusPro creator pipeline.</p>
+        <p>Videos and tutorials published under ThisIsGusPro and ProTips are provided for general educational and informational purposes. Certain lessons utilize AI presenter avatars (such as HeyGen) and AI-assisted production workflows clearly disclosed as part of the GusPro creator pipeline.</p>
         <h2>2. Voluntary Creator Support &amp; Refunds</h2>
-        <p>Contributions sent via Stripe, PayPal, PIX, Zelle, Cash App, or Venmo are voluntary creator support payments funding free lessons and hosting. They are not tax-deductible charitable contributions. If you sent a contribution by mistake, email <a href="mailto:contact@thisisguspro.com">contact@thisisguspro.com</a> within 14 days with your transaction reference for assistance.</p>
+        <p>Contributions sent via Stripe, PayPal, PIX, Zelle, Cash App, or Venmo are voluntary creator support payments funding free lessons and hosting. They are not tax-deductible charitable contributions. If you sent a contribution by mistake, email <a href="mailto:thisisguspro@gmail.com">thisisguspro@gmail.com</a> within 14 days with your transaction reference for assistance.</p>
         <h2>3. External Links</h2>
         <p>Outbound links to YouTube, Stripe, PayPal, Cash App, Venmo, and partner storefronts lead to third-party services governed by their own terms.</p>`,
     }),
@@ -686,8 +698,8 @@ ${videoLines || "- See YouTube playlist: " + PLAYLIST_URL}
       heading: "Self-Serve Data Deletion (CCPA / LGPD)",
       bodyHtml: `
         <p>Because <strong>thisisguspro.com</strong> does not require user accounts or store user databases, clearing your browser storage immediately removes your local theme and language preferences.</p>
-        <p>If you have emailed us or made a contribution via Stripe or PayPal and want us to delete your email correspondence or support contact details from our records, click the button below or email <a href="mailto:contact@thisisguspro.com?subject=Data%20Deletion%20Request%20-%20thisisguspro.com">contact@thisisguspro.com</a>. Verified requests are processed within 15 days (LGPD) / 30 days (CCPA).</p>
-        <p><a class="btn btn-primary" href="mailto:contact@thisisguspro.com?subject=Data%20Deletion%20Request%20-%20thisisguspro.com&body=Please%20delete%20any%20contact%20or%20correspondence%20data%20associated%20with%20my%20email%20address.">Send Data Deletion Request</a></p>`,
+        <p>If you have emailed us or made a contribution via Stripe or PayPal and want us to delete your email correspondence or support contact details from our records, click the button below or email <a href="mailto:thisisguspro@gmail.com?subject=Data%20Deletion%20Request%20-%20thisisguspro.com">thisisguspro@gmail.com</a>. Verified requests are processed within 15 days (LGPD) / 30 days (CCPA).</p>
+        <p><a class="btn btn-primary" href="mailto:thisisguspro@gmail.com?subject=Data%20Deletion%20Request%20-%20thisisguspro.com&body=Please%20delete%20any%20contact%20or%20correspondence%20data%20associated%20with%20my%20email%20address.">Send Data Deletion Request</a></p>`,
     }),
     "utf-8"
   );
@@ -698,7 +710,7 @@ ${videoLines || "- See YouTube playlist: " + PLAYLIST_URL}
       title: "Page Not Found",
       pathSlug: "404.html",
       heading: "404 — Page Not Found",
-      bodyHtml: `<p>That page does not exist on thisisguspro.com. Return to the main hub for verified donation options and the latest ProTips lessons.</p><p><a class="btn btn-primary" href="/">Return to This Is Gus Pro</a></p>`,
+      bodyHtml: `<p>That page does not exist on thisisguspro.com. Return to the main hub for verified donation options and the latest ProTips lessons.</p><p><a class="btn btn-primary" href="/">Return to ThisIsGusPro</a></p>`,
     }),
     "utf-8"
   );
