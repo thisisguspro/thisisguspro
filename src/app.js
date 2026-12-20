@@ -35,9 +35,14 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
       openPlaylist: "YouTube Playlist",
       watchHere: "Watch Here",
       openYoutube: "YouTube",
+      searchPlaceholder: "Search",
+      searchAria: "Search videos",
+      emptyPlaylist: "No English lessons published yet.",
+      emptySearchPre: "No videos for “",
+      emptySearchPost: "”",
       ecoTitle: "Official ThisIsGusPro Ecosystem",
       cookieText:
-        "No tracking cookies or third-party ad trackers on thisisguspro.com.",
+        "No tracking cookies or third-party ad trackers. YouTube videos use youtube-nocookie.com only when you click play.",
       cookieOk: "Got it",
       copiedPrefix: "Copied: ",
     },
@@ -74,22 +79,201 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
       openPlaylist: "Playlist no YouTube",
       watchHere: "Assistir Aqui",
       openYoutube: "YouTube",
+      searchPlaceholder: "Buscar",
+      searchAria: "Buscar vídeos",
+      emptyPlaylist: "Nenhuma aula em português publicada ainda.",
+      emptySearchPre: "Nenhum vídeo para “",
+      emptySearchPost: "”",
       ecoTitle: "Ecossistema Oficial ThisIsGusPro",
       cookieText:
-        "Sem cookies de rastreamento ou anúncios em thisisguspro.com.",
+        "Sem cookies de rastreamento ou anúncios. Os vídeos usam youtube-nocookie.com apenas quando você clica para assistir.",
       cookieOk: "Entendi",
       copiedPrefix: "Copiado: ",
     },
   };
 
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // Boot unified single-pass GPU SDF Octopus + Abyssal Fluid engine
   const kraken = initKrakenEngine(document.getElementById("krakenCanvas"), document.getElementById("heroStage"));
 
-  let currentLang = (localStorage.getItem("guspro_lang") || "").toLowerCase();
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlLang = (urlParams.get("lang") || "").toLowerCase();
+  const initialQuery = (urlParams.get("q") || "").trim();
+
+  let currentLang =
+    urlLang === "en" || urlLang === "pt"
+      ? urlLang
+      : (localStorage.getItem("guspro_lang") || "").toLowerCase();
   if (currentLang !== "en" && currentLang !== "pt") {
     currentLang = (navigator.language || "").toLowerCase().startsWith("pt") ? "pt" : "en";
+  }
+
+  function normalizeSearch(text) {
+    return String(text || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function escHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function formatDate(iso, lang) {
+    if (!iso) return "";
+    try {
+      return new Date(iso).toLocaleDateString(lang === "pt" ? "pt-BR" : "en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      });
+    } catch {
+      return iso.slice(0, 10);
+    }
+  }
+
+  function bindCardEffects(root) {
+    if (reduced || !root) return;
+    root.querySelectorAll(".fx-card:not([data-fx-bound])").forEach((card) => {
+      card.setAttribute("data-fx-bound", "1");
+      const tint = parseFloat(card.getAttribute("data-tint") || "0");
+      card.addEventListener("pointerenter", () => {
+        kraken.setCardTarget(card.getBoundingClientRect(), tint);
+      });
+      card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect();
+        const px = e.clientX - r.left;
+        const py = e.clientY - r.top;
+        card.style.setProperty("--mx", `${px}px`);
+        card.style.setProperty("--my", `${py}px`);
+        const rx = (py / r.height - 0.5) * -6.5;
+        const ry = (px / r.width - 0.5) * 6.5;
+        card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.transform = "";
+        kraken.setCardTarget(null, 0);
+      });
+    });
+  }
+
+  // Bilingual Video Index Cache + Instant Accent-Insensitive Search Engine
+  const videoGrid = document.getElementById("videoGrid");
+  const searchInput = document.getElementById("videoSearch");
+  const searchClear = document.getElementById("videoSearchClear");
+  const playlistBtn = document.getElementById("playlistBtn");
+  const videoCache = { en: null, pt: null };
+  let activeQuery = initialQuery;
+
+  function syncUrlState() {
+    if (!window.history || !window.history.replaceState) return;
+    const params = new URLSearchParams(window.location.search);
+    params.set("lang", currentLang);
+    if (activeQuery) params.set("q", activeQuery);
+    else params.delete("q");
+    const qs = params.toString();
+    const nextUrl = `${window.location.pathname}${qs ? "?" + qs : ""}${window.location.hash}`;
+    window.history.replaceState(null, "", nextUrl);
+  }
+
+  async function loadVideosForLang(lang) {
+    if (videoCache[lang]) return videoCache[lang];
+    const url =
+      (videoGrid && videoGrid.getAttribute(lang === "pt" ? "data-pt-json" : "data-en-json")) ||
+      `/videos.${lang}.json`;
+    try {
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      videoCache[lang] = {
+        playlistUrl: data.playlistUrl || "",
+        videos: Array.isArray(data.videos) ? data.videos : [],
+      };
+    } catch {
+      videoCache[lang] = { playlistUrl: "", videos: [] };
+    }
+    return videoCache[lang];
+  }
+
+  function scoreVideo(v, tokens) {
+    const tStr = v.searchTitle || normalizeSearch(v.title);
+    const cStr = v.searchChapters || "";
+    const gStr = v.searchTags || "";
+    const dStr = v.searchDesc || normalizeSearch(v.description);
+    const combined = `${tStr} ${cStr} ${gStr} ${dStr}`;
+    const words = combined.split(" ").filter(Boolean);
+
+    let score = 0;
+    for (const tok of tokens) {
+      const matched = words.some((w) => w.startsWith(tok)) || combined.includes(tok);
+      if (!matched) return 0;
+      if (tStr.includes(tok)) score += 40;
+      if (cStr.includes(tok)) score += 25;
+      if (gStr.includes(tok)) score += 18;
+      if (dStr.includes(tok)) score += 10;
+    }
+    return score || 1;
+  }
+
+  async function renderVideos() {
+    if (!videoGrid) return;
+    const lang = currentLang;
+    const dict = I18N[lang];
+    const dataset = await loadVideosForLang(lang);
+    if (lang !== currentLang) return;
+
+    if (playlistBtn) {
+      const fallbackUrl = playlistBtn.getAttribute(lang === "pt" ? "data-pt-url" : "data-en-url");
+      const targetUrl = dataset.playlistUrl || fallbackUrl;
+      if (targetUrl) playlistBtn.href = targetUrl;
+    }
+
+    const qNorm = normalizeSearch(activeQuery);
+    const tokens = qNorm ? qNorm.split(" ").filter(Boolean) : [];
+    let list = dataset.videos;
+    if (tokens.length) {
+      list = dataset.videos
+        .map((v) => ({ v, s: scoreVideo(v, tokens) }))
+        .filter((x) => x.s > 0)
+        .sort((a, b) => b.s - a.s)
+        .map((x) => x.v);
+    }
+
+    if (!list.length) {
+      const msg = tokens.length
+        ? `${dict.emptySearchPre}${escHtml(activeQuery)}${dict.emptySearchPost}`
+        : escHtml(dict.emptyPlaylist);
+      videoGrid.innerHTML = `<div class="fx-card video-empty">${msg}</div>`;
+      return;
+    }
+
+    videoGrid.innerHTML = list
+      .map(
+        (v) => `
+          <article class="fx-card video-card" data-tint="1.6">
+            <div class="video-thumb-wrap">
+              <img src="${escHtml(v.thumbnail)}" alt="${escHtml(v.title)}" loading="lazy" width="480" height="270" />
+            </div>
+            <div class="video-body">
+              ${v.publishedAt ? `<div class="video-date">${escHtml(formatDate(v.publishedAt, lang))}</div>` : ""}
+              <h3 class="video-title">${escHtml(v.title)}</h3>
+              ${v.description ? `<p class="video-desc">${escHtml(v.description)}</p>` : ""}
+              <div class="card-actions">
+                <button type="button" class="btn btn-primary btn-burst" data-video-id="${escHtml(v.id)}" data-video-title="${escHtml(v.title)}">${escHtml(dict.watchHere)}</button>
+                <a class="btn btn-secondary" href="${escHtml(v.url)}" target="_blank" rel="noopener noreferrer">${escHtml(dict.openYoutube)}</a>
+              </div>
+            </div>
+          </article>`
+      )
+      .join("");
+    bindCardEffects(videoGrid);
   }
 
   // Accessible Liquid Toast
@@ -104,7 +288,6 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
     toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2700);
   }
 
-  // Celebratory Cyan/Vermilion Particle Burst on Copy/Support Click (DfMXIvrG9Fq)
   function spawnBurst(x, y) {
     if (reduced) return;
     const colors = ["#00f0d4", "#4cfce5", "#ff4d2e", "#ffffff"];
@@ -130,7 +313,7 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
     }
   }
 
-  function applyLang(lang) {
+  function applyLang(lang, updateUrl = true) {
     currentLang = lang === "pt" ? "pt" : "en";
     localStorage.setItem("guspro_lang", currentLang);
     document.documentElement.lang = currentLang === "pt" ? "pt-BR" : "en";
@@ -141,6 +324,20 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
     });
     const langBtn = document.getElementById("langToggle");
     if (langBtn) langBtn.textContent = currentLang === "pt" ? "EN" : "PT-BR";
+
+    document.querySelectorAll("[data-lang-tab]").forEach((tab) => {
+      const active = tab.getAttribute("data-lang-tab") === currentLang;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+    });
+
+    if (searchInput) {
+      searchInput.placeholder = dict.searchPlaceholder;
+      searchInput.setAttribute("aria-label", dict.searchAria);
+    }
+
+    if (updateUrl) syncUrlState();
+    renderVideos();
   }
 
   function setThemeDOM(theme) {
@@ -152,7 +349,6 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
     kraken.setTheme(t === "light");
   }
 
-  // Radial Ink-Splash Theme Morph (Dfi-rt5jt_r + Dame Muse Octopus Ink Plume)
   function switchThemeWithInkSplash(ev) {
     const cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
     const next = cur === "dark" ? "light" : "dark";
@@ -169,30 +365,9 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
     }
   }
 
-  // 3D Tilt + Specular Spotlight + Octopus Tentacle Reach on Hover
-  if (!reduced) {
-    document.querySelectorAll(".fx-card").forEach((card) => {
-      const tint = parseFloat(card.getAttribute("data-tint") || "0");
-      card.addEventListener("pointerenter", () => {
-        kraken.setCardTarget(card.getBoundingClientRect(), tint);
-      });
-      card.addEventListener("pointermove", (e) => {
-        const r = card.getBoundingClientRect();
-        const px = e.clientX - r.left;
-        const py = e.clientY - r.top;
-        card.style.setProperty("--mx", `${px}px`);
-        card.style.setProperty("--my", `${py}px`);
-        const rx = ((py / r.height) - 0.5) * -6.5;
-        const ry = ((px / r.width) - 0.5) * 6.5;
-        card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
-      });
-      card.addEventListener("pointerleave", () => {
-        card.style.transform = "";
-        kraken.setCardTarget(null, 0);
-      });
-    });
+  bindCardEffects(document);
 
-    // Subtle magnetic spring pull on primary buttons
+  if (!reduced) {
     document.querySelectorAll(".btn-primary").forEach((btn) => {
       btn.addEventListener("pointermove", (e) => {
         const r = btn.getBoundingClientRect();
@@ -206,7 +381,6 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
     });
   }
 
-  // Scroll Progress Ribbon + Reveal Choreography
   const ribbonBar = document.getElementById("scrollRibbonBar");
   function updateScrollBar() {
     if (!ribbonBar) return;
@@ -233,7 +407,34 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
     document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
   }
 
-  // Copy & Play Click Handlers
+  if (searchInput) {
+    searchInput.value = activeQuery;
+    if (searchClear) searchClear.hidden = !activeQuery;
+    searchInput.addEventListener("input", () => {
+      activeQuery = searchInput.value.trim();
+      if (searchClear) searchClear.hidden = !activeQuery;
+      syncUrlState();
+      renderVideos();
+    });
+  }
+  if (searchClear && searchInput) {
+    searchClear.addEventListener("click", () => {
+      searchInput.value = "";
+      activeQuery = "";
+      searchClear.hidden = true;
+      syncUrlState();
+      renderVideos();
+      searchInput.focus();
+    });
+  }
+
+  document.querySelectorAll("[data-lang-tab]").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const target = tab.getAttribute("data-lang-tab");
+      if (target && target !== currentLang) applyLang(target, true);
+    });
+  });
+
   document.addEventListener("click", async (ev) => {
     const copyBtn = ev.target.closest("[data-copy]");
     if (copyBtn) {
@@ -261,12 +462,11 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
     const playBtn = ev.target.closest("[data-video-id]");
     if (playBtn) {
       const vid = playBtn.getAttribute("data-video-id");
-      const title = playBtn.getAttribute("data-video-title") || "GusPro Video";
+      const title = playBtn.getAttribute("data-video-title") || "ThisIsGusPro Video";
       openVideoModal(vid, title);
     }
   });
 
-  // Cinema Modal (privacy-enhanced youtube-nocookie.com)
   const modal = document.getElementById("videoModal");
   const modalTitle = document.getElementById("videoModalTitle");
   const modalFrame = document.getElementById("videoModalFrame");
@@ -298,7 +498,7 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
   });
 
   const langBtn = document.getElementById("langToggle");
-  if (langBtn) langBtn.addEventListener("click", () => applyLang(currentLang === "pt" ? "en" : "pt"));
+  if (langBtn) langBtn.addEventListener("click", () => applyLang(currentLang === "pt" ? "en" : "pt", true));
 
   const themeBtn = document.getElementById("themeToggle");
   if (themeBtn) themeBtn.addEventListener("click", switchThemeWithInkSplash);
@@ -315,8 +515,7 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
     });
   }
 
-  // Default to Abyssal Bioluminescent Dark so the GPU SDF Cyan Octopus shines immediately
   const savedTheme = localStorage.getItem("guspro_theme");
   setThemeDOM(savedTheme === "light" ? "light" : "dark");
-  applyLang(currentLang);
+  applyLang(currentLang, false);
 })();

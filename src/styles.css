@@ -550,6 +550,129 @@ h2 {
 }
 
 /* 3D Cinema Deck for YouTube ProTips Videos */
+.video-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.lang-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.lang-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.lang-tab:hover {
+  color: var(--ink);
+}
+
+.lang-tab.active {
+  background: var(--cyan);
+  color: var(--cyan-ink);
+}
+
+.video-search-wrap {
+  position: relative;
+  flex: 1 1 280px;
+  max-width: 400px;
+  display: flex;
+  align-items: center;
+}
+
+.video-search-icon {
+  position: absolute;
+  left: 14px;
+  width: 17px;
+  height: 17px;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.video-search-input {
+  width: 100%;
+  appearance: none;
+  background: var(--surface);
+  backdrop-filter: blur(16px);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 10px 38px 10px 40px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.video-search-input::placeholder {
+  color: var(--ink-muted);
+  opacity: 0.85;
+}
+
+.video-search-input:focus {
+  outline: none;
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 3px var(--cyan-soft);
+}
+
+.video-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.video-search-clear {
+  position: absolute;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--surface-alt);
+  color: var(--ink-muted);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-search-clear[hidden] {
+  display: none;
+}
+
+.video-search-clear:hover {
+  color: var(--cyan);
+}
+
+.video-empty {
+  grid-column: 1 / -1;
+  padding: 36px 24px;
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: 0.98rem;
+}
+
 .video-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -635,7 +758,7 @@ h2 {
 /* Ecosystem Strip */
 .eco-row {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -853,6 +976,12 @@ h2 {
   }
   .hero-stage {
     min-height: 280px;
+  }
+  .video-toolbar {
+    align-items: stretch;
+  }
+  .video-search-wrap {
+    max-width: none;
   }
 }
 
