@@ -360,22 +360,19 @@ h1 {
   color: var(--vermilion-ink);
 }
 
-/* Hero Octopus Stage — Transparent window into the live GPU SDF creature + Instant SVG Poster */
+/* Hero Octopus Stage — Open abyssal window for the live GPU SDF creature + Instant SVG Poster */
 .hero-stage {
   position: relative;
   min-height: 455px;
   display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 18px;
-  border-radius: 22px;
-  border: 1px dashed var(--border);
-  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--cyan) 10%, transparent), transparent 66%);
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
 }
 
 .octo-poster {
   position: absolute;
-  inset: 12px 12px 86px;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -384,7 +381,7 @@ h1 {
 }
 
 .octo-poster svg {
-  width: min(260px, 72%);
+  width: min(280px, 76%);
   height: auto;
   filter: drop-shadow(0 0 24px color-mix(in srgb, var(--cyan) 45%, transparent));
   animation: floatPoster 5s ease-in-out infinite;
@@ -398,44 +395,6 @@ h1 {
 /* Fade static SVG poster gracefully once live GPU SDF Octopus renders frame 1 */
 html.webgl-live .octo-poster {
   opacity: 0;
-}
-
-.stage-strip {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: var(--surface);
-  backdrop-filter: blur(16px);
-  border: 1px solid var(--border);
-  font-size: 0.8rem;
-}
-
-.stage-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  font-weight: 700;
-}
-
-.stage-links a {
-  text-decoration: none;
-  color: var(--cyan);
-}
-
-.stage-links a:hover {
-  text-decoration: underline;
-}
-
-.stage-hint {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 0.72rem;
-  color: var(--ink-muted);
 }
 
 /* Sections & Scroll Reveal Choreography */

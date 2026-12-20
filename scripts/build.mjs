@@ -360,14 +360,6 @@ ${buildJsonLd(videos)}
 
           <div id="heroStage" class="hero-stage" aria-label="Interactive Bioluminescent GusPro Octopus Stage">
             <div class="octo-poster">${OCTO_POSTER_SVG}</div>
-            <div class="stage-strip">
-              <div class="stage-links">
-                <a href="https://www.youtube.com/@ThisIsGusPro" target="_blank" rel="noopener noreferrer">@ThisIsGusPro</a>
-                <a href="https://discord.gg/XUmKqQUEhh" target="_blank" rel="noopener noreferrer">Discord</a>
-                <a href="mailto:contact@thisisguspro.com">contact@thisisguspro.com</a>
-              </div>
-              <span class="stage-hint" data-i18n="stageHint">Interactive SDF Kraken — move, click &amp; scroll</span>
-            </div>
           </div>
         </div>
       </section>

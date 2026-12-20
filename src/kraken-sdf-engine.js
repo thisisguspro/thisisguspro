@@ -449,7 +449,7 @@ export function initKrakenEngine(canvas, stageEl) {
       const rect = stageEl.getBoundingClientRect();
       if (rect.width > 40 && rect.height > 40) {
         const cx = rect.left + rect.width * 0.5;
-        const cy = rect.top + rect.height * 0.33;
+        const cy = rect.top + rect.height * 0.42;
         const pt = toAspect(cx, cy);
         // Smoothly stay pinned to the hero stage while visible, or drift softly as a corner companion when scrolled down
         const heroVis = Math.max(0, Math.min(1, (rect.bottom + 80) / Math.max(rect.height, 1)));
