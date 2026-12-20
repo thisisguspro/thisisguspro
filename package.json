@@ -1,0 +1,15 @@
+{
+  "name": "thisisguspro-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "This Is Gus Pro — Official Creator Hub, Donations & ProTips / University Video Library (Render Static Site)",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node --check scripts/build.mjs && node --check src/app.js",
+    "preview": "npx --yes serve dist -l 4173"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,50 @@
+# Render Blueprint — This Is Gus Pro Official Hub (Render Static Site: $0/mo, Global CDN, Never Sleeps)
+# Documentation: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: thisisguspro
+    runtime: static
+    buildCommand: npm run build
+    staticPublishPath: dist
+    autoDeploy: true
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), interest-cohort=()
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin-allow-popups
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000; includeSubDomains; preload
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com https://i1.ytimg.com https://i2.ytimg.com https://i3.ytimg.com https://i4.ytimg.com data:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'"
+      - path: /llms.txt
+        name: Content-Type
+        value: text/plain; charset=utf-8
+    routes:
+      - type: rewrite
+        source: /api/health
+        destination: /health.json
+    envVars:
+      - key: NODE_VERSION
+        value: 20.18.0
+      - key: SITE_URL
+        value: https://thisisguspro.com
+      - key: YOUTUBE_PLAYLIST_ID
+        value: PLpV87mXdE8xgfGzU0kQpzdtcVjvgTladT
+      - key: GOOGLE_SITE_VERIFICATION
+        value: ""
+      - key: BING_SITE_VERIFICATION
+        value: ""
