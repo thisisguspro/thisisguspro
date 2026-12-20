@@ -1,19 +1,21 @@
+import { initKrakenEngine } from "/kraken-sdf-engine.js";
+
 (() => {
   const I18N = {
     en: {
-      navSupport: "Support",
+      navSupport: "Support Vault",
       navVideos: "ProTips & Lessons",
-      navEcosystem: "Projects",
-      heroEyebrow: "Official Creator & University Hub",
-      heroTitle: "Practical AI, Tech & Creator Lessons by GusPro",
+      navEcosystem: "Ecosystem",
+      heroEyebrow: "Live GPU Bioluminescent Studio",
+      heroTitleLead: "Practical AI, Tech & Creator Lessons by ",
       heroLead:
-        "Independent tutorials, University lessons, and open community tools built in public. Watch the latest ProTips playlist below or support ongoing free lessons through any verified payment channel.",
+        "Independent tutorials, University lessons, and creative-coded web systems built in public. Move your cursor to guide the octopus, watch the live ProTips playlist below, or support free lessons directly.",
       ctaWatch: "Watch Latest Lessons",
-      ctaSupport: "Support the Mission",
-      asideLabel: "Official Ecosystem",
-      donateTitle: "Ways to Support This Is Gus Pro",
+      ctaSupport: "Open Support Vault",
+      stageHint: "Interactive SDF Kraken — move, click & scroll",
+      donateTitle: "Support Vault — Verified Channels",
       donateSub:
-        "Choose whichever option is easiest for you in the US, Brazil, or worldwide. Every link below is verified.",
+        "Every handle below is real and verified across the US, Brazil, and worldwide. Hover any card and watch the creature react.",
       stripeTitle: "Card, Klarna & Amazon Pay",
       stripeDesc: "Secure hosted Stripe checkout supporting credit/debit cards, Klarna, and Amazon Pay.",
       stripeBtn: "Open Stripe Checkout",
@@ -42,6 +44,7 @@
       openPlaylist: "Open Full YouTube Playlist",
       watchHere: "Watch Here",
       openYoutube: "YouTube",
+      ecoTitle: "Official GusPro Ecosystem",
       cookieText:
         "Zero tracking cookies or third-party ad trackers are used on thisisguspro.com. Embedded YouTube videos use youtube-nocookie.com only when you click play.",
       cookieOk: "Got it",
@@ -50,17 +53,17 @@
     pt: {
       navSupport: "Apoiar",
       navVideos: "Videos e Aulas",
-      navEcosystem: "Projetos",
-      heroEyebrow: "Portal Oficial do Criador e Universidade",
-      heroTitle: "Aulas Praticas de IA, Tech e Criacao por GusPro",
+      navEcosystem: "Ecossistema",
+      heroEyebrow: "Estudio GPU Bioluminescente Ao Vivo",
+      heroTitleLead: "Aulas Praticas de IA, Tech e Criacao por ",
       heroLead:
-        "Tutoriais independentes, aulas completas da Universidade e projetos abertos. Assista a playlist oficial ProTips abaixo ou apoie a producao de conteudo gratuito pelo metodo que preferir.",
+        "Tutoriais independentes, aulas completas da Universidade e sistemas web autorais. Mova o cursor para guiar o polvo interativo, assista a playlist oficial ProTips abaixo ou apoie as aulas gratuitas.",
       ctaWatch: "Assistir Aulas",
-      ctaSupport: "Apoiar o Projeto",
-      asideLabel: "Ecossistema Oficial",
-      donateTitle: "Formas de Apoiar o This Is Gus Pro",
+      ctaSupport: "Abrir Cofre de Apoio",
+      stageHint: "Polvo SDF Interativo — mova, clique e role",
+      donateTitle: "Formas Oficiais de Apoiar o GusPro",
       donateSub:
-        "Escolha a opcao mais pratica no Brasil, nos Estados Unidos ou no exterior. Todos os links abaixo sao oficiais.",
+        "Todos os canais abaixo sao oficiais e verificados no Brasil, nos EUA e no exterior. Passe o mouse nos cards para interagir.",
       stripeTitle: "Cartao, Klarna e Amazon Pay",
       stripeDesc: "Checkout seguro hospedado na Stripe com cartao, Klarna e Amazon Pay.",
       stripeBtn: "Abrir Checkout Stripe",
@@ -89,6 +92,7 @@
       openPlaylist: "Abrir Playlist no YouTube",
       watchHere: "Assistir Aqui",
       openYoutube: "YouTube",
+      ecoTitle: "Ecossistema Oficial GusPro",
       cookieText:
         "Nao usamos cookies de rastreamento nem anuncios em thisisguspro.com. Videos do YouTube usam youtube-nocookie.com apenas quando voce clica para assistir.",
       cookieOk: "Entendi",
@@ -96,19 +100,52 @@
     },
   };
 
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Boot unified single-pass GPU SDF Octopus + Abyssal Fluid engine
+  const kraken = initKrakenEngine(document.getElementById("krakenCanvas"), document.getElementById("heroStage"));
+
   let currentLang = (localStorage.getItem("guspro_lang") || "").toLowerCase();
   if (currentLang !== "en" && currentLang !== "pt") {
     currentLang = (navigator.language || "").toLowerCase().startsWith("pt") ? "pt" : "en";
   }
 
+  // Accessible Liquid Toast
   const toastEl = document.getElementById("toast");
+  const toastTextEl = document.getElementById("toastText");
   let toastTimer = null;
   function showToast(msg) {
-    if (!toastEl) return;
-    toastEl.textContent = msg;
+    if (!toastEl || !toastTextEl) return;
+    toastTextEl.textContent = msg;
     toastEl.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2700);
+  }
+
+  // Celebratory Cyan/Vermilion Particle Burst on Copy/Support Click (DfMXIvrG9Fq)
+  function spawnBurst(x, y) {
+    if (reduced) return;
+    const colors = ["#00f0d4", "#4cfce5", "#ff4d2e", "#ffffff"];
+    for (let i = 0; i < 14; i++) {
+      const dot = document.createElement("span");
+      dot.className = "spark-dot";
+      dot.style.left = `${x}px`;
+      dot.style.top = `${y}px`;
+      dot.style.background = colors[i % colors.length];
+      document.body.appendChild(dot);
+      const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.35;
+      const dist = 34 + Math.random() * 52;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist;
+      const anim = dot.animate(
+        [
+          { transform: "translate(-50%, -50%) scale(1)", opacity: 1 },
+          { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.15)`, opacity: 0 },
+        ],
+        { duration: 540 + Math.random() * 180, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+      );
+      anim.onfinish = () => dot.remove();
+    }
   }
 
   function applyLang(lang) {
@@ -124,15 +161,97 @@
     if (langBtn) langBtn.textContent = currentLang === "pt" ? "EN" : "PT-BR";
   }
 
-  function applyTheme(theme) {
-    const t = theme === "dark" ? "dark" : "light";
+  function setThemeDOM(theme) {
+    const t = theme === "light" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", t);
     localStorage.setItem("guspro_theme", t);
     const btn = document.getElementById("themeToggle");
-    if (btn) btn.textContent = t === "dark" ? "Daylight" : "Night";
+    if (btn) btn.textContent = t === "dark" ? "Ink -> Daylight" : "Ink -> Abyss";
+    kraken.setTheme(t === "light");
   }
 
-  // Copy buttons
+  // Radial Ink-Splash Theme Morph (Dfi-rt5jt_r + Dame Muse Octopus Ink Plume)
+  function switchThemeWithInkSplash(ev) {
+    const cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    const next = cur === "dark" ? "light" : "dark";
+    const cx = ev && typeof ev.clientX === "number" ? ev.clientX : window.innerWidth - 60;
+    const cy = ev && typeof ev.clientY === "number" ? ev.clientY : 36;
+    document.documentElement.style.setProperty("--ink-x", `${cx}px`);
+    document.documentElement.style.setProperty("--ink-y", `${cy}px`);
+    kraken.triggerInkPlume(cx, cy);
+
+    if (!reduced && typeof document.startViewTransition === "function") {
+      document.startViewTransition(() => setThemeDOM(next));
+    } else {
+      setThemeDOM(next);
+    }
+  }
+
+  // 3D Tilt + Specular Spotlight + Octopus Tentacle Reach on Hover
+  if (!reduced) {
+    document.querySelectorAll(".fx-card").forEach((card) => {
+      const tint = parseFloat(card.getAttribute("data-tint") || "0");
+      card.addEventListener("pointerenter", () => {
+        kraken.setCardTarget(card.getBoundingClientRect(), tint);
+      });
+      card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect();
+        const px = e.clientX - r.left;
+        const py = e.clientY - r.top;
+        card.style.setProperty("--mx", `${px}px`);
+        card.style.setProperty("--my", `${py}px`);
+        const rx = ((py / r.height) - 0.5) * -6.5;
+        const ry = ((px / r.width) - 0.5) * 6.5;
+        card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-3px)`;
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.transform = "";
+        kraken.setCardTarget(null, 0);
+      });
+    });
+
+    // Subtle magnetic spring pull on primary buttons
+    document.querySelectorAll(".btn-primary").forEach((btn) => {
+      btn.addEventListener("pointermove", (e) => {
+        const r = btn.getBoundingClientRect();
+        const dx = ((e.clientX - (r.left + r.width / 2)) / r.width) * 10;
+        const dy = ((e.clientY - (r.top + r.height / 2)) / r.height) * 8;
+        btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+      });
+      btn.addEventListener("pointerleave", () => {
+        btn.style.transform = "";
+      });
+    });
+  }
+
+  // Scroll Progress Ribbon + Reveal Choreography
+  const ribbonBar = document.getElementById("scrollRibbonBar");
+  function updateScrollBar() {
+    if (!ribbonBar) return;
+    const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    ribbonBar.style.transform = `scaleX(${Math.min(1, Math.max(0, window.scrollY / maxS))})`;
+  }
+  window.addEventListener("scroll", updateScrollBar, { passive: true });
+  updateScrollBar();
+
+  if (!reduced && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.classList.add("in");
+            io.unobserve(en.target);
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+    document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+  } else {
+    document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
+  }
+
+  // Copy & Play Click Handlers
   document.addEventListener("click", async (ev) => {
     const copyBtn = ev.target.closest("[data-copy]");
     if (copyBtn) {
@@ -149,6 +268,8 @@
           document.body.removeChild(ta);
         }
         showToast(I18N[currentLang].copiedPrefix + val);
+        spawnBurst(ev.clientX, ev.clientY);
+        kraken.pulse(ev.clientX, ev.clientY, 1.3);
       } catch {
         showToast(val);
       }
@@ -163,7 +284,7 @@
     }
   });
 
-  // Video Modal Player (privacy-enhanced youtube-nocookie.com)
+  // Cinema Modal (privacy-enhanced youtube-nocookie.com)
   const modal = document.getElementById("videoModal");
   const modalTitle = document.getElementById("videoModalTitle");
   const modalFrame = document.getElementById("videoModalFrame");
@@ -194,20 +315,12 @@
     if (e.key === "Escape") closeVideoModal();
   });
 
-  // Theme & Language toggles
   const langBtn = document.getElementById("langToggle");
-  if (langBtn) {
-    langBtn.addEventListener("click", () => applyLang(currentLang === "pt" ? "en" : "pt"));
-  }
-  const themeBtn = document.getElementById("themeToggle");
-  if (themeBtn) {
-    themeBtn.addEventListener("click", () => {
-      const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-      applyTheme(cur === "dark" ? "light" : "dark");
-    });
-  }
+  if (langBtn) langBtn.addEventListener("click", () => applyLang(currentLang === "pt" ? "en" : "pt"));
 
-  // Minimal Cookie Notice (dismissible, zero tracking cookies)
+  const themeBtn = document.getElementById("themeToggle");
+  if (themeBtn) themeBtn.addEventListener("click", switchThemeWithInkSplash);
+
   const cookieBar = document.getElementById("cookieBar");
   const cookieAccept = document.getElementById("cookieAccept");
   if (cookieBar && localStorage.getItem("guspro_notice_ok") === "1") {
@@ -220,8 +333,8 @@
     });
   }
 
-  // Initialize persisted preferences
+  // Default to Abyssal Bioluminescent Dark so the GPU SDF Cyan Octopus shines immediately
   const savedTheme = localStorage.getItem("guspro_theme");
-  applyTheme(savedTheme === "dark" ? "dark" : "light");
+  setThemeDOM(savedTheme === "light" ? "light" : "dark");
   applyLang(currentLang);
 })();

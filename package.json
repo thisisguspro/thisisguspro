@@ -7,7 +7,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "deploy": "node scripts/build.mjs && npx --yes wrangler pages deploy dist --project-name=thisisguspro --branch=main",
-    "check": "node --check scripts/build.mjs && node --check src/app.js",
+    "check": "node --check scripts/build.mjs && node --check src/app.js && node --check src/kraken-sdf-engine.js",
     "preview": "npx --yes serve dist -l 4173"
   },
   "engines": {
