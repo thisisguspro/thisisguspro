@@ -514,6 +514,22 @@ ${buildJsonLd(videos)}
     "utf-8"
   );
 
+  // Cloudflare Pages native security headers & /api/health rewrite (mirrors render.yaml 1:1)
+  const cfHeaders = `/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com https://i1.ytimg.com https://i2.ytimg.com https://i3.ytimg.com https://i4.ytimg.com data:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+`;
+  fs.writeFileSync(path.join(DIST, "_headers"), cfHeaders, "utf-8");
+  fs.writeFileSync(path.join(DIST, "_redirects"), "/api/health /health.json 200\n", "utf-8");
+
   // /robots.txt welcoming traditional + AI search crawlers
   const robotsTxt = `User-agent: *
 Allow: /
