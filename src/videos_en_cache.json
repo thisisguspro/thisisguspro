@@ -1,8 +1,44 @@
 {
   "playlistId": "PLpV87mXdE8xgfGzU0kQpzdtcVjvgTladT",
   "lang": "en",
-  "fetchedAt": "2026-12-20T21:22:36.238Z",
+  "fetchedAt": "2026-12-20T21:46:32.103Z",
   "videos": [
+    {
+      "id": "D7bIFyUJnMg",
+      "lang": "en",
+      "title": "How Legit Companies Charge a Card You Never Gave Them",
+      "description": "Canceled your card, received a brand-new card in the mail, and an old subscription charged it anyway?  In this free lesson from ThisIsGusPro, I explain how card network account updaters (Visa Account Updater and Mastercard Automatic Billing Updater) forward your new card number to recurring merchants, why deleting an a",
+      "thumbnail": "https://i1.ytimg.com/vi/D7bIFyUJnMg/hqdefault.jpg",
+      "publishedAt": "2026-12-20T21:45:28+00:00",
+      "duration": "",
+      "chapters": [
+        {
+          "time": "00:00",
+          "title": "The ghost charge on your new card"
+        },
+        {
+          "time": "00:27",
+          "title": "Why your new card still gets charged"
+        },
+        {
+          "time": "01:16",
+          "title": "How to find hidden leaks across 12 months"
+        },
+        {
+          "time": "02:04",
+          "title": "How to cancel for real (and avoid collections)"
+        },
+        {
+          "time": "03:38",
+          "title": "Two habits to protect your main card"
+        }
+      ],
+      "url": "https://www.youtube.com/watch?v=D7bIFyUJnMg",
+      "searchTitle": "how legit companies charge a card you never gave them",
+      "searchChapters": "the ghost charge on your new card why your new card still gets charged how to find hidden leaks across 12 months how to cancel for real and avoid collections two habits to protect your main card",
+      "searchTags": "subscriptions personal finance credit card tips this is gus pro",
+      "searchDesc": "canceled your card received a brand new card in the mail and an old subscription charged it anyway in this free lesson from thisisguspro i explain how card network account updaters visa account updater and mastercard automatic billing updater forward your new card number to recurring merchants why deleting an a"
+    },
     {
       "id": "pEBst6alM4U",
       "lang": "en",
