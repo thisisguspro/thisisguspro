@@ -150,18 +150,19 @@ function buildJsonLd(videos) {
     {
       "@type": "Person",
       "@id": `${SITE_URL}/#creator`,
-      name: "Gustavo (This Is Gus Pro)",
-      alternateName: ["This Is Gus Pro", "GusPro"],
+      name: "Gustavo (ThisIsGusPro)",
+      alternateName: ["ThisIsGusPro", "This Is Gus Pro", "GusPro"],
       url: SITE_URL,
       email: "mailto:thisisguspro@gmail.com",
       sameAs: SAME_AS_LINKS,
       description:
-        "Creator of This Is Gus Pro, ProTips & University tutorials, Anime Universe, and independent bilingual web tools across the US and Brazil.",
+        "Creator of ThisIsGusPro, ProTips & University tutorials, Anime Universe, and independent bilingual web tools across the US and Brazil.",
     },
     {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: "This Is Gus Pro",
+      name: "ThisIsGusPro",
+      alternateName: ["This Is Gus Pro", "GusPro"],
       url: SITE_URL,
       founder: { "@id": `${SITE_URL}/#creator` },
       sameAs: SAME_AS_LINKS,
@@ -169,7 +170,7 @@ function buildJsonLd(videos) {
     {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
-      name: "This Is Gus Pro",
+      name: "ThisIsGusPro",
       url: SITE_URL,
       publisher: { "@id": `${SITE_URL}/#organization` },
       inLanguage: ["en-US", "pt-BR"],
@@ -234,8 +235,8 @@ function renderLegalPage({ title, pathSlug, heading, bodyHtml }) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>${esc(title)} — This Is Gus Pro</title>
-  <meta name="description" content="${esc(title)} for This Is Gus Pro (thisisguspro.com)." />
+  <title>${esc(title)} — ThisIsGusPro</title>
+  <meta name="description" content="${esc(title)} for ThisIsGusPro (thisisguspro.com)." />
   <link rel="canonical" href="${esc(SITE_URL)}/${esc(pathSlug)}" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -246,7 +247,7 @@ function renderLegalPage({ title, pathSlug, heading, bodyHtml }) {
 <body style="background: var(--bg);">
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="/"><span class="brand-mark">${OCTO_ICON_MINI}</span><span>This Is Gus Pro</span></a>
+      <a class="brand" href="/"><span class="brand-mark">${OCTO_ICON_MINI}</span><span>ThisIsGusPro</span></a>
       <div class="header-actions"><a class="pill-btn" href="/">Back to Home</a></div>
     </div>
   </header>
@@ -258,7 +259,7 @@ function renderLegalPage({ title, pathSlug, heading, bodyHtml }) {
   </main>
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <div>&copy; ${new Date().getFullYear()} This Is Gus Pro. All rights reserved.</div>
+      <div>&copy; ${new Date().getFullYear()} ThisIsGusPro. All rights reserved.</div>
       <div class="footer-links">
         <a href="/">Home</a>
         <a href="/privacy.html">Privacy (CCPA / LGPD)</a>
@@ -299,14 +300,14 @@ async function main() {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>This Is Gus Pro — Official Lessons, ProTips Videos &amp; Creator Support</title>
-  <meta name="description" content="Official hub for This Is Gus Pro (Gustavo): interactive WebGL studio featuring free ProTips &amp; University AI/tech lessons and verified creator support via Stripe, PayPal, PIX, Zelle, Cash App, or Venmo." />
+  <title>ThisIsGusPro — Official Lessons, ProTips Videos &amp; Creator Support</title>
+  <meta name="description" content="Official hub for ThisIsGusPro (Gustavo): free ProTips &amp; University AI/tech lessons and creator support via Stripe, PayPal, PIX, Zelle, Cash App, or Venmo." />
   <link rel="canonical" href="${esc(SITE_URL)}/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   ${metaVerify}
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="This Is Gus Pro" />
-  <meta property="og:title" content="This Is Gus Pro — Official Lessons, ProTips Videos &amp; Creator Support" />
+  <meta property="og:site_name" content="ThisIsGusPro" />
+  <meta property="og:title" content="ThisIsGusPro — Official Lessons, ProTips Videos &amp; Creator Support" />
   <meta property="og:description" content="Watch free ProTips &amp; University lessons by GusPro and support independent creator projects via Stripe, PayPal, PIX, Zelle, Cash App, or Venmo." />
   <meta property="og:url" content="${esc(SITE_URL)}/" />
   ${videos[0] ? `<meta property="og:image" content="${esc(videos[0].thumbnail)}" />` : ""}
@@ -328,16 +329,16 @@ ${buildJsonLd(videos)}
       <div class="header-inner">
         <a class="brand" href="/">
           <span class="brand-mark">${OCTO_ICON_MINI}</span>
-          <span>This Is Gus Pro</span>
+          <span>ThisIsGusPro</span>
         </a>
         <nav class="nav-links" aria-label="Primary navigation">
-          <a href="#support" data-i18n="navSupport">Support Vault</a>
+          <a href="#support" data-i18n="navSupport">Support</a>
           <a href="#videos" data-i18n="navVideos">ProTips &amp; Lessons</a>
           <a href="#ecosystem" data-i18n="navEcosystem">Ecosystem</a>
         </nav>
         <div class="header-actions">
           <button id="langToggle" class="pill-btn" type="button" aria-label="Switch language">PT-BR</button>
-          <button id="themeToggle" class="pill-btn" type="button" aria-label="Ink splash theme transition">Ink -&gt; Daylight</button>
+          <button id="themeToggle" class="pill-btn" type="button" aria-label="Switch color theme">Daylight</button>
         </div>
       </div>
     </header>
@@ -347,14 +348,14 @@ ${buildJsonLd(videos)}
       <section class="hero">
         <div class="hero-grid">
           <div class="hero-copy">
-            <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="heroEyebrow">Live GPU Bioluminescent Studio</span></div>
+            <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="heroEyebrow">ThisIsGusPro</span></div>
             <h1><span data-i18n="heroTitleLead">Practical AI, Tech &amp; Creator Lessons by </span><span class="h1-accent">GusPro</span></h1>
             <p class="lead" data-i18n="heroLead">
-              Independent tutorials, University lessons, and creative-coded web systems built in public. Move your cursor to guide the octopus, watch the live ProTips playlist below, or support free lessons directly.
+              Independent AI tutorials, University lessons, and practical tools built in public. Watch the latest ProTips videos below or support free lessons through any verified channel.
             </p>
             <div class="cta-row">
               <a class="btn btn-primary btn-burst" href="#videos" data-i18n="ctaWatch">Watch Latest Lessons</a>
-              <a class="btn btn-secondary" href="#support" data-i18n="ctaSupport">Open Support Vault</a>
+              <a class="btn btn-secondary" href="#support" data-i18n="ctaSupport">Support Us</a>
             </div>
           </div>
 
@@ -367,10 +368,7 @@ ${buildJsonLd(videos)}
       <!-- 3D Tilt + Specular Spotlight Support Vault (All 6 Verified Channels) -->
       <section id="support" class="reveal" aria-labelledby="support-heading">
         <div class="sec-head">
-          <div>
-            <h2 id="support-heading" data-i18n="donateTitle">Support Vault — Verified Channels</h2>
-            <p class="sec-sub" data-i18n="donateSub">Every handle below is real and verified across the US, Brazil, and worldwide. Hover any card and watch the creature react.</p>
-          </div>
+          <h2 id="support-heading" data-i18n="donateTitle">Support Us</h2>
         </div>
 
         <div class="donate-grid">
@@ -460,7 +458,7 @@ ${buildJsonLd(videos)}
         </div>
 
         <p class="support-note" data-i18n="supportNote">
-          Transparency notice: Contributions on thisisguspro.com directly fund free educational lessons, production tools, and independent hosting by Gustavo (This Is Gus Pro). These creator contributions are voluntary and not tax-deductible charitable donations.
+          Transparency notice: Contributions on thisisguspro.com directly fund free educational lessons, production tools, and independent hosting by Gustavo (ThisIsGusPro). These creator contributions are voluntary and not tax-deductible charitable donations.
         </p>
       </section>
 
@@ -496,7 +494,7 @@ ${buildJsonLd(videos)}
 
     <footer class="site-footer">
       <div class="wrap footer-inner">
-        <div>&copy; ${new Date().getFullYear()} This Is Gus Pro (Gustavo). Single-pass WebGL SDF architecture.</div>
+        <div>&copy; ${new Date().getFullYear()} ThisIsGusPro. All rights reserved.</div>
         <div class="footer-links">
           <a href="/privacy.html">Privacy (CCPA / LGPD)</a>
           <a href="/terms.html">Terms of Use</a>
@@ -604,12 +602,12 @@ Sitemap: ${SITE_URL}/sitemap.xml
   fs.writeFileSync(path.join(DIST, "sitemap.xml"), sitemapXml, "utf-8");
 
   const videoLines = videos.map((v) => `- [${v.title}](${v.url}) (${formatDate(v.publishedAt) || "Published"})`).join("\n");
-  const llmsTxt = `# This Is Gus Pro (${SITE_URL})
+  const llmsTxt = `# ThisIsGusPro (${SITE_URL})
 
-> Official creator hub, University video lessons (ProTips), and verified community support page for Gustavo (This Is Gus Pro).
+> Official creator hub, University video lessons (ProTips), and verified community support page for Gustavo (ThisIsGusPro).
 
 ## About
-- **Creator:** Gustavo (This Is Gus Pro / GusPro)
+- **Creator:** Gustavo (ThisIsGusPro / GusPro)
 - **Focus:** Practical AI workflows, tech tutorials, University video lessons, and independent bilingual (English / Portuguese) web projects and stores across the United States and Brazil.
 - **Official Contact:** contact@thisisguspro.com / thisisguspro@gmail.com
 

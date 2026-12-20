@@ -3,19 +3,16 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
 (() => {
   const I18N = {
     en: {
-      navSupport: "Support Vault",
+      navSupport: "Support",
       navVideos: "ProTips & Lessons",
       navEcosystem: "Ecosystem",
-      heroEyebrow: "Live GPU Bioluminescent Studio",
+      heroEyebrow: "ThisIsGusPro",
       heroTitleLead: "Practical AI, Tech & Creator Lessons by ",
       heroLead:
-        "Independent tutorials, University lessons, and creative-coded web systems built in public. Move your cursor to guide the octopus, watch the live ProTips playlist below, or support free lessons directly.",
+        "Independent AI tutorials, University lessons, and practical tools built in public. Watch the latest ProTips videos below or support free lessons through any verified channel.",
       ctaWatch: "Watch Latest Lessons",
-      ctaSupport: "Open Support Vault",
-      stageHint: "Interactive SDF Kraken — move, click & scroll",
-      donateTitle: "Support Vault — Verified Channels",
-      donateSub:
-        "Every handle below is real and verified across the US, Brazil, and worldwide. Hover any card and watch the creature react.",
+      ctaSupport: "Support Us",
+      donateTitle: "Support Us",
       stripeTitle: "Card, Klarna & Amazon Pay",
       stripeDesc: "Secure hosted Stripe checkout supporting credit/debit cards, Klarna, and Amazon Pay.",
       stripeBtn: "Open Stripe Checkout",
@@ -37,7 +34,7 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
       copyTag: "Copy Tag",
       copyUser: "Copy Username",
       supportNote:
-        "Transparency notice: Contributions on thisisguspro.com directly fund free educational lessons, production tools, and independent hosting by Gustavo (This Is Gus Pro). These creator contributions are voluntary and not tax-deductible charitable donations.",
+        "Transparency notice: Contributions on thisisguspro.com directly fund free educational lessons, production tools, and independent hosting by Gustavo (ThisIsGusPro). These creator contributions are voluntary and not tax-deductible charitable donations.",
       videosTitle: "GusPro Videos & University ProTips",
       videosSub:
         "Automatically synced from the official YouTube ProTips playlist. New full lessons appear here right after publishing.",
@@ -54,16 +51,13 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
       navSupport: "Apoiar",
       navVideos: "Videos e Aulas",
       navEcosystem: "Ecossistema",
-      heroEyebrow: "Estudio GPU Bioluminescente Ao Vivo",
+      heroEyebrow: "ThisIsGusPro",
       heroTitleLead: "Aulas Praticas de IA, Tech e Criacao por ",
       heroLead:
-        "Tutoriais independentes, aulas completas da Universidade e sistemas web autorais. Mova o cursor para guiar o polvo interativo, assista a playlist oficial ProTips abaixo ou apoie as aulas gratuitas.",
+        "Tutoriais independentes de IA, aulas da Universidade e ferramentas praticas construidas em publico. Assista aos videos ProTips abaixo ou apoie as aulas gratuitas.",
       ctaWatch: "Assistir Aulas",
-      ctaSupport: "Abrir Cofre de Apoio",
-      stageHint: "Polvo SDF Interativo — mova, clique e role",
-      donateTitle: "Formas Oficiais de Apoiar o GusPro",
-      donateSub:
-        "Todos os canais abaixo sao oficiais e verificados no Brasil, nos EUA e no exterior. Passe o mouse nos cards para interagir.",
+      ctaSupport: "Apoie-nos",
+      donateTitle: "Apoie-nos",
       stripeTitle: "Cartao, Klarna e Amazon Pay",
       stripeDesc: "Checkout seguro hospedado na Stripe com cartao, Klarna e Amazon Pay.",
       stripeBtn: "Abrir Checkout Stripe",
@@ -85,7 +79,7 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
       copyTag: "Copiar Tag",
       copyUser: "Copiar Usuario",
       supportNote:
-        "Aviso de transparencia: Contribuicoes em thisisguspro.com financiam aulas gratuitas, ferramentas de producao e hospedagem independente de Gustavo (This Is Gus Pro). Sao apoios voluntarios ao criador, nao doacoes dedutiveis de imposto.",
+        "Aviso de transparencia: Contribuicoes em thisisguspro.com financiam aulas gratuitas, ferramentas de producao e hospedagem independente de Gustavo (ThisIsGusPro). Sao apoios voluntarios ao criador, nao doacoes dedutiveis de imposto.",
       videosTitle: "Videos GusPro e Aulas ProTips",
       videosSub:
         "Sincronizado automaticamente com a playlist oficial ProTips no YouTube. Cada nova aula publicada aparece aqui.",
@@ -166,7 +160,7 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
     document.documentElement.setAttribute("data-theme", t);
     localStorage.setItem("guspro_theme", t);
     const btn = document.getElementById("themeToggle");
-    if (btn) btn.textContent = t === "dark" ? "Ink -> Daylight" : "Ink -> Abyss";
+    if (btn) btn.textContent = t === "dark" ? "Daylight" : "Night";
     kraken.setTheme(t === "light");
   }
 
