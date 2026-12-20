@@ -7,10 +7,15 @@
  *   - All 6 verified EventFlow donation channels + live auto-synced YouTube ProTips RSS feed (zero API key!)
  */
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
+
+function shortHash(buf) {
+  return crypto.createHash("sha1").update(buf).digest("hex").slice(0, 8);
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -227,12 +232,11 @@ function renderVideoCards(videos) {
         <article class="fx-card video-card" data-tint="1.6">
           <div class="video-thumb-wrap">
             <img src="${esc(v.thumbnail)}" alt="${esc(v.title)}" loading="lazy" width="480" height="270" />
-            <span class="play-chip">HD LESSON</span>
           </div>
           <div class="video-body">
             ${v.publishedAt ? `<div class="video-date">${esc(formatDate(v.publishedAt))}</div>` : ""}
             <h3 class="video-title">${esc(v.title)}</h3>
-            <p class="video-desc">${esc(v.description || "Watch this lesson from the official ThisIsGusPro ProTips playlist.")}</p>
+            ${v.description ? `<p class="video-desc">${esc(v.description)}</p>` : ""}
             <div class="card-actions">
               <button type="button" class="btn btn-primary btn-burst" data-video-id="${esc(v.id)}" data-video-title="${esc(v.title)}" data-i18n="watchHere">Watch Here</button>
               <a class="btn btn-secondary" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" data-i18n="openYoutube">YouTube</a>
@@ -243,7 +247,7 @@ function renderVideoCards(videos) {
     .join("\n");
 }
 
-function renderLegalPage({ title, pathSlug, heading, bodyHtml }) {
+function renderLegalPage({ title, pathSlug, heading, bodyHtml, cssHash }) {
   return `<!doctype html>
 <html lang="en" data-theme="dark">
 <head>
@@ -256,7 +260,7 @@ function renderLegalPage({ title, pathSlug, heading, bodyHtml }) {
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles.css?v=${cssHash}" />
 </head>
 <body style="background: var(--bg);">
   <header class="site-header">
@@ -298,9 +302,20 @@ async function main() {
     );
   }
 
-  fs.copyFileSync(path.join(SRC, "styles.css"), path.join(DIST, "styles.css"));
-  fs.copyFileSync(path.join(SRC, "app.js"), path.join(DIST, "app.js"));
-  fs.copyFileSync(path.join(SRC, "kraken-sdf-engine.js"), path.join(DIST, "kraken-sdf-engine.js"));
+  const cssBuf = fs.readFileSync(path.join(SRC, "styles.css"));
+  const krakenBuf = fs.readFileSync(path.join(SRC, "kraken-sdf-engine.js"));
+  const cssHash = shortHash(cssBuf);
+  const krakenHash = shortHash(krakenBuf);
+  const appRaw = fs.readFileSync(path.join(SRC, "app.js"), "utf-8").replace(
+    'from "/kraken-sdf-engine.js"',
+    `from "/kraken-sdf-engine.js?v=${krakenHash}"`
+  );
+  const appBuf = Buffer.from(appRaw, "utf-8");
+  const appHash = shortHash(appBuf);
+
+  fs.writeFileSync(path.join(DIST, "styles.css"), cssBuf);
+  fs.writeFileSync(path.join(DIST, "kraken-sdf-engine.js"), krakenBuf);
+  fs.writeFileSync(path.join(DIST, "app.js"), appBuf);
 
   const metaVerify = [
     GSC_META ? `<meta name="google-site-verification" content="${esc(GSC_META)}" />` : "",
@@ -314,22 +329,22 @@ async function main() {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ThisIsGusPro — Official Lessons, ProTips Videos &amp; Creator Support</title>
-  <meta name="description" content="Official hub for ThisIsGusPro (Gustavo): free ProTips &amp; University AI/tech lessons and creator support via Stripe, PayPal, PIX, Zelle, Cash App, or Venmo." />
+  <title>ThisIsGusPro | ProTips &amp; University, Free Lessons</title>
+  <meta name="description" content="Official hub for ThisIsGusPro (Gus): free ProTips &amp; University lessons covering tech, gaming tweaks, online safety, and practical skills, supported by the community." />
   <link rel="canonical" href="${esc(SITE_URL)}/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   ${metaVerify}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="ThisIsGusPro" />
-  <meta property="og:title" content="ThisIsGusPro — Official Lessons, ProTips Videos &amp; Creator Support" />
-  <meta property="og:description" content="Watch free ProTips &amp; University lessons by GusPro and support independent creator projects via Stripe, PayPal, PIX, Zelle, Cash App, or Venmo." />
+  <meta property="og:title" content="ThisIsGusPro | ProTips &amp; University, Free Lessons" />
+  <meta property="og:description" content="Real-life skills, free for everyone. Free tech, gaming tweaks, online safety, and practical lessons by Gus, kept free by community support." />
   <meta property="og:url" content="${esc(SITE_URL)}/" />
   ${videos[0] ? `<meta property="og:image" content="${esc(videos[0].thumbnail)}" />` : ""}
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles.css?v=${cssHash}" />
   <script type="application/ld+json">
 ${buildJsonLd(videos)}
   </script>
@@ -358,18 +373,18 @@ ${buildJsonLd(videos)}
     </header>
 
     <main class="wrap">
-      <!-- Hero + Live GPU SDF Octopus Focal Stage -->
+      <!-- Hero -->
       <section class="hero">
         <div class="hero-grid">
           <div class="hero-copy">
-            <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="heroEyebrow">ThisIsGusPro</span></div>
-            <h1><span data-i18n="heroTitleLead">Practical AI, Tech &amp; Creator Lessons by </span><span class="h1-accent">GusPro</span></h1>
+            <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="heroEyebrow">ProTips &amp; University</span></div>
+            <h1><span data-i18n="heroH1Pre">Real-life skills, </span><span class="h1-accent" data-i18n="heroH1Accent">free</span><span data-i18n="heroH1Post"> for everyone.</span></h1>
             <p class="lead" data-i18n="heroLead">
-              Independent AI tutorials, University lessons, and practical tools built in public. Watch the latest ProTips videos below or support free lessons through any verified channel.
+              I'm Gus. I teach tech, gaming tweaks, online safety, and life skills. Your support keeps it free.
             </p>
             <div class="cta-row">
-              <a class="btn btn-primary btn-burst" href="#videos" data-i18n="ctaWatch">Watch Latest Lessons</a>
-              <a class="btn btn-secondary" href="#support" data-i18n="ctaSupport">Support Us</a>
+              <a class="btn btn-primary btn-burst" href="#videos" data-i18n="ctaWatch">Start Learning</a>
+              <a class="btn btn-secondary" href="#support" data-i18n="ctaSupport">Support GusPro</a>
             </div>
           </div>
 
@@ -379,7 +394,7 @@ ${buildJsonLd(videos)}
         </div>
       </section>
 
-      <!-- 3D Tilt + Specular Spotlight Support Vault (All 6 Verified Channels) -->
+      <!-- Support -->
       <section id="support" class="reveal" aria-labelledby="support-heading">
         <div class="sec-head">
           <h2 id="support-heading" data-i18n="donateTitle">Support Us</h2>
@@ -392,7 +407,6 @@ ${buildJsonLd(videos)}
                 <h3 class="donate-title" data-i18n="stripeTitle">Card, Klarna &amp; Amazon Pay</h3>
                 <span class="donate-badge">Global</span>
               </div>
-              <p class="donate-desc" data-i18n="stripeDesc">Secure hosted Stripe checkout supporting credit/debit cards, Klarna, and Amazon Pay.</p>
             </div>
             <div class="card-actions">
               <a class="btn btn-primary btn-burst" href="${esc(DONATIONS.stripeUrl)}" target="_blank" rel="noopener noreferrer" data-i18n="stripeBtn">Open Stripe Checkout</a>
@@ -405,7 +419,6 @@ ${buildJsonLd(videos)}
                 <h3 class="donate-title" data-i18n="paypalTitle">PayPal</h3>
                 <span class="donate-badge">Global</span>
               </div>
-              <p class="donate-desc" data-i18n="paypalDesc">Direct international support via PayPal.me.</p>
             </div>
             <div class="card-actions">
               <a class="btn btn-primary btn-burst" href="${esc(DONATIONS.paypalUrl)}" target="_blank" rel="noopener noreferrer" data-i18n="paypalBtn">Donate via PayPal</a>
@@ -418,7 +431,6 @@ ${buildJsonLd(videos)}
                 <h3 class="donate-title" data-i18n="pixTitle">PIX (Brazil)</h3>
                 <span class="donate-badge">BRL</span>
               </div>
-              <p class="donate-desc" data-i18n="pixDesc">Instant zero-fee transfer from any Brazilian bank.</p>
               <div class="mono-box">${esc(DONATIONS.pixKey)}</div>
             </div>
             <div class="card-actions">
@@ -432,7 +444,6 @@ ${buildJsonLd(videos)}
                 <h3 class="donate-title" data-i18n="zelleTitle">Zelle (US Bank)</h3>
                 <span class="donate-badge">USD</span>
               </div>
-              <p class="donate-desc" data-i18n="zelleDesc">Instant bank-to-bank transfer inside the United States.</p>
               <div class="mono-box">${esc(DONATIONS.zelleEmail)}</div>
             </div>
             <div class="card-actions">
@@ -446,7 +457,6 @@ ${buildJsonLd(videos)}
                 <h3 class="donate-title" data-i18n="cashAppTitle">Cash App</h3>
                 <span class="donate-badge">USD</span>
               </div>
-              <p class="donate-desc" data-i18n="cashAppDesc">Copy the cashtag or open Cash App directly.</p>
               <div class="mono-box">${esc(DONATIONS.cashAppTag)}</div>
             </div>
             <div class="card-actions">
@@ -461,7 +471,6 @@ ${buildJsonLd(videos)}
                 <h3 class="donate-title" data-i18n="venmoTitle">Venmo</h3>
                 <span class="donate-badge">USD</span>
               </div>
-              <p class="donate-desc" data-i18n="venmoDesc">Copy the handle or open Venmo directly.</p>
               <div class="mono-box">${esc(DONATIONS.venmoUser)}</div>
             </div>
             <div class="card-actions">
@@ -476,14 +485,11 @@ ${buildJsonLd(videos)}
         </p>
       </section>
 
-      <!-- Auto-Synced GusPro Videos & University ProTips Cinema Deck -->
+      <!-- GusPro Videos & University ProTips Cinema Deck -->
       <section id="videos" class="reveal" aria-labelledby="videos-heading">
         <div class="sec-head">
-          <div>
-            <h2 id="videos-heading" data-i18n="videosTitle">GusPro Videos &amp; University ProTips</h2>
-            <p class="sec-sub" data-i18n="videosSub">Automatically synced from the official YouTube ProTips playlist. New full lessons appear here right after publishing.</p>
-          </div>
-          <a class="btn btn-secondary" href="${esc(PLAYLIST_URL)}" target="_blank" rel="noopener noreferrer" data-i18n="openPlaylist">Open Full YouTube Playlist</a>
+          <h2 id="videos-heading" data-i18n="videosTitle">ThisIsGusPro Videos &amp; ProTips</h2>
+          <a class="btn btn-secondary" href="${esc(PLAYLIST_URL)}" target="_blank" rel="noopener noreferrer" data-i18n="openPlaylist">YouTube Playlist</a>
         </div>
 
         <div class="video-grid">
@@ -491,10 +497,10 @@ ${buildJsonLd(videos)}
         </div>
       </section>
 
-      <!-- Official GusPro Ecosystem -->
+      <!-- Official ThisIsGusPro Ecosystem -->
       <section id="ecosystem" class="reveal" aria-labelledby="eco-heading">
         <div class="sec-head">
-          <h2 id="eco-heading" data-i18n="ecoTitle">Official GusPro Ecosystem</h2>
+          <h2 id="eco-heading" data-i18n="ecoTitle">Official ThisIsGusPro Ecosystem</h2>
         </div>
         <div class="eco-row">
           <a class="eco-chip" href="https://www.youtube.com/@ThisIsGusPro" target="_blank" rel="noopener noreferrer"><strong>YouTube</strong><span>@ThisIsGusPro</span></a>
@@ -539,11 +545,11 @@ ${buildJsonLd(videos)}
   </div>
 
   <div id="cookieBar" class="cookie-bar" role="region" aria-label="Privacy notice">
-    <span data-i18n="cookieText">Zero tracking cookies or third-party ad trackers are used on thisisguspro.com. Embedded YouTube videos use youtube-nocookie.com only when you click play.</span>
+    <span data-i18n="cookieText">No tracking cookies or third-party ad trackers on thisisguspro.com.</span>
     <button id="cookieAccept" type="button" class="pill-btn" data-i18n="cookieOk">Got it</button>
   </div>
 
-  <script type="module" src="/app.js"></script>
+  <script type="module" src="/app.js?v=${appHash}"></script>
 </body>
 </html>`;
 
@@ -571,6 +577,12 @@ ${buildJsonLd(videos)}
   Cross-Origin-Opener-Policy: same-origin-allow-popups
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com https://i1.ytimg.com https://i2.ytimg.com https://i3.ytimg.com https://i4.ytimg.com data:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'
+
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
 
 /llms.txt
   Content-Type: text/plain; charset=utf-8
@@ -621,7 +633,7 @@ Sitemap: ${SITE_URL}/sitemap.xml
 
 ## About
 - **Creator:** Gustavo (ThisIsGusPro / GusPro)
-- **Focus:** Practical AI workflows, tech tutorials, University video lessons, and independent bilingual (English / Portuguese) web projects and stores across the United States and Brazil.
+- **Focus:** Free practical lessons on technology, gaming optimization, online safety, University tutorials, and independent bilingual (English / Portuguese) projects across the United States and Brazil.
 - **Official Contact:** thisisguspro@gmail.com
 
 ## Official Links & Ecosystem
@@ -656,6 +668,7 @@ ${videoLines || "- See YouTube playlist: " + PLAYLIST_URL}
   fs.writeFileSync(
     path.join(DIST, "privacy.html"),
     renderLegalPage({
+      cssHash,
       title: "Privacy Policy (US CCPA & Brazil LGPD)",
       pathSlug: "privacy.html",
       heading: "Privacy Policy (US CCPA/CPRA & Brazil LGPD)",
@@ -675,6 +688,7 @@ ${videoLines || "- See YouTube playlist: " + PLAYLIST_URL}
   fs.writeFileSync(
     path.join(DIST, "terms.html"),
     renderLegalPage({
+      cssHash,
       title: "Terms of Use & Support Disclosure",
       pathSlug: "terms.html",
       heading: "Terms of Use & Creator Support Disclosure",
@@ -693,6 +707,7 @@ ${videoLines || "- See YouTube playlist: " + PLAYLIST_URL}
   fs.writeFileSync(
     path.join(DIST, "data-deletion.html"),
     renderLegalPage({
+      cssHash,
       title: "Data Deletion Request",
       pathSlug: "data-deletion.html",
       heading: "Self-Serve Data Deletion (CCPA / LGPD)",
@@ -707,6 +722,7 @@ ${videoLines || "- See YouTube playlist: " + PLAYLIST_URL}
   fs.writeFileSync(
     path.join(DIST, "404.html"),
     renderLegalPage({
+      cssHash,
       title: "Page Not Found",
       pathSlug: "404.html",
       heading: "404 — Page Not Found",

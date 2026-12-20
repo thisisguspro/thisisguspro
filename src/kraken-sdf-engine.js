@@ -176,13 +176,14 @@ export function initKrakenEngine(canvas, stageEl) {
       float f = fbm(flow + 1.8 * q + vec2(ft * 0.28));
       float ridge = pow(clamp(1.0 - abs(f * 2.0 - 1.0), 0.0, 1.0), 3.2);
 
-      // Base abyss ocean vs sunlit drafting ivory
+      // Base abyss ocean vs calm coastal blue-green lagoon daylight water
       vec3 bgDark = mix(vec3(0.014, 0.025, 0.052), vec3(0.024, 0.072, 0.128), smoothstep(0.15, 0.88, f));
       bgDark += vec3(0.0, 0.94, 0.83) * ridge * (0.20 + mGlow * 0.34 + abs(scrollVel) * 0.08);
       bgDark *= 0.76 + 0.24 * (1.0 - smoothstep(0.32, 1.35, length(p)));
 
-      vec3 bgLight = mix(vec3(0.968, 0.953, 0.925), vec3(0.918, 0.948, 0.944), smoothstep(0.2, 0.85, f));
-      bgLight = mix(bgLight, vec3(0.0, 0.56, 0.52), ridge * (0.065 + mGlow * 0.075));
+      vec3 bgLight = mix(vec3(0.41, 0.66, 0.71), vec3(0.55, 0.77, 0.77), smoothstep(0.18, 0.88, f));
+      bgLight = mix(bgLight, vec3(0.74, 0.89, 0.88), ridge * (0.34 + mGlow * 0.22 + abs(scrollVel) * 0.05));
+      bgLight *= 0.89 + 0.11 * (1.0 - smoothstep(0.35, 1.38, length(p)));
 
       vec3 col = mix(bgDark, bgLight, theme);
 
@@ -215,16 +216,17 @@ export function initKrakenEngine(canvas, stageEl) {
 
         float dOcto = smin(dBody, dTent, 0.034 * hScale);
 
-        // Chromatophore iridescent accent (GusPro Sovereign Cyan -> shifts gently on hovered card)
-        vec3 baseCyan = mix(vec3(0.00, 0.95, 0.84), vec3(0.00, 0.54, 0.49), theme);
-        vec3 hoverEmerald = mix(vec3(0.22, 0.98, 0.64), vec3(0.04, 0.56, 0.38), theme);
-        vec3 hoverGold = mix(vec3(0.32, 0.86, 1.00), vec3(0.08, 0.44, 0.72), theme);
+        // Chromatophore iridescent accent (glows cyan in abyss; deep sea-teal contrast in daylight lagoon)
+        vec3 baseCyan = mix(vec3(0.00, 0.95, 0.84), vec3(0.05, 0.56, 0.60), theme);
+        vec3 hoverEmerald = mix(vec3(0.22, 0.98, 0.64), vec3(0.04, 0.52, 0.44), theme);
+        vec3 hoverGold = mix(vec3(0.32, 0.86, 1.00), vec3(0.06, 0.40, 0.64), theme);
         vec3 chromo = mix(baseCyan, hoverEmerald, clamp(uMouse.w, 0.0, 1.0));
         chromo = mix(chromo, hoverGold, clamp(uMouse.w - 1.0, 0.0, 1.0));
 
-        // Ambient bioluminescent halo around the creature
+        // Ambient bioluminescent halo in dark abyss vs soft underwater depth shadow in daylight
         float halo = exp(-max(dOcto, 0.0) * 16.0);
-        col += chromo * halo * mix(0.42, 0.16, theme);
+        col += chromo * halo * 0.42 * (1.0 - theme);
+        col *= 1.0 - halo * 0.28 * theme;
 
         // Crisp antialiased SDF silhouette + subsurface-scattered shading
         float edge = smoothstep(0.0035, -0.0035, dOcto);
@@ -236,14 +238,14 @@ export function initKrakenEngine(canvas, stageEl) {
           float spots = pow(0.5 + 0.5 * sin(hp.x * 46.0 + t * 0.9) * cos(hp.y * 46.0 - t * 0.7), 3.0) * 0.55;
 
           vec3 skinCoreDark = mix(vec3(0.015, 0.16, 0.23), vec3(0.005, 0.42, 0.43), depthIn * 0.7 + wave * 0.3);
-          vec3 skinCoreLight = mix(vec3(0.03, 0.20, 0.25), vec3(0.00, 0.45, 0.43), depthIn * 0.65 + wave * 0.35);
+          vec3 skinCoreLight = mix(vec3(0.025, 0.13, 0.21), vec3(0.02, 0.29, 0.36), depthIn * 0.65 + wave * 0.35);
           vec3 skin = mix(skinCoreDark, skinCoreLight, theme);
 
           // Glowing rim light + bioluminescent spots + sucker highlights
-          skin += chromo * (rim * 0.95 + spots * 0.28 + min(suckers, 1.5) * 0.30);
+          skin += chromo * (rim * mix(0.95, 0.58, theme) + spots * mix(0.28, 0.18, theme) + min(suckers, 1.5) * mix(0.30, 0.20, theme));
           // Specular highlight toward cursor
           float cursorLit = clamp(dot(normalize(hp + 0.0001), normalize(uMouse.xy - hPos + 0.0001)) * 0.5 + 0.5, 0.0, 1.0);
-          skin += vec3(0.75, 1.0, 0.96) * pow(rim, 2.2) * cursorLit * 0.42;
+          skin += vec3(0.75, 1.0, 0.96) * pow(rim, 2.2) * cursorLit * mix(0.42, 0.26, theme);
 
           // Sleek angled cyber-bioluminescent GusPro eyes tracking cursor smoothly
           vec2 lookOff = clamp((uMouse.xy - hPos) * 0.020, vec2(-0.006), vec2(0.006)) * hScale;
@@ -258,7 +260,7 @@ export function initKrakenEngine(canvas, stageEl) {
           vec3 eyeCol = mix(vec3(0.015, 0.055, 0.09), vec3(0.78, 1.0, 0.97), pupilMask);
           skin = mix(skin, eyeCol, eyeMask);
 
-          col = mix(col, skin, edge * mix(0.95, 0.90, theme));
+          col = mix(col, skin, edge * mix(0.95, 0.96, theme));
         }
       }
 
