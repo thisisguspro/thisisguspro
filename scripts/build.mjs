@@ -30,7 +30,7 @@ const PLAYLIST_EN_ID = (
   process.env.YOUTUBE_PLAYLIST_ID ||
   "PLpV87mXdE8xgfGzU0kQpzdtcVjvgTladT"
 ).trim();
-const PLAYLIST_PT_ID = (process.env.YOUTUBE_PLAYLIST_PT_ID || "").trim();
+const PLAYLIST_PT_ID = (process.env.YOUTUBE_PLAYLIST_PT_ID || "PLIQ2gCVWdEsc").trim();
 
 const PLAYLIST_EN_URL = PLAYLIST_EN_ID
   ? `https://www.youtube.com/playlist?list=${PLAYLIST_EN_ID}`
