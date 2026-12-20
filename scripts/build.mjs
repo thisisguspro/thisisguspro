@@ -219,6 +219,7 @@ function renderLegalPage({ title, pathSlug, heading, bodyHtml }) {
   <title>${esc(title)} — This Is Gus Pro</title>
   <meta name="description" content="${esc(title)} for This Is Gus Pro (thisisguspro.com)." />
   <link rel="canonical" href="${esc(SITE_URL)}/${esc(pathSlug)}" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet" />
@@ -284,6 +285,7 @@ async function main() {
   <title>This Is Gus Pro — Official Lessons, ProTips Videos &amp; Creator Support</title>
   <meta name="description" content="Official hub for This Is Gus Pro (Gustavo): watch free ProTips &amp; University AI/tech lessons from YouTube and support ongoing projects via Stripe, PayPal, PIX, Zelle, Cash App, or Venmo." />
   <link rel="canonical" href="${esc(SITE_URL)}/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   ${metaVerify}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="This Is Gus Pro" />
@@ -514,7 +516,11 @@ ${buildJsonLd(videos)}
     "utf-8"
   );
 
-  // Cloudflare Pages native security headers & /api/health rewrite (mirrors render.yaml 1:1)
+  // Crisp GP SVG favicon (eliminates /favicon.ico 404)
+  const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="4" y="4" width="56" height="56" rx="12" fill="#d9481f" stroke="#12141a" stroke-width="4"/><text x="32" y="42" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="28" fill="#ffffff">GP</text></svg>`;
+  fs.writeFileSync(path.join(DIST, "favicon.svg"), faviconSvg, "utf-8");
+
+  // Cloudflare Pages native security headers & rewrites (mirrors render.yaml 1:1)
   const cfHeaders = `/*
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
@@ -522,13 +528,13 @@ ${buildJsonLd(videos)}
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
   Cross-Origin-Opener-Policy: same-origin-allow-popups
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com https://i1.ytimg.com https://i2.ytimg.com https://i3.ytimg.com https://i4.ytimg.com data:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com https://i1.ytimg.com https://i2.ytimg.com https://i3.ytimg.com https://i4.ytimg.com data:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'
 
 /llms.txt
   Content-Type: text/plain; charset=utf-8
 `;
   fs.writeFileSync(path.join(DIST, "_headers"), cfHeaders, "utf-8");
-  fs.writeFileSync(path.join(DIST, "_redirects"), "/api/health /health.json 200\n", "utf-8");
+  fs.writeFileSync(path.join(DIST, "_redirects"), "/api/health /health.json 200\n/favicon.ico /favicon.svg 200\n", "utf-8");
 
   // /robots.txt welcoming traditional + AI search crawlers
   const robotsTxt = `User-agent: *
