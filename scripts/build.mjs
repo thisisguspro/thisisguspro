@@ -874,13 +874,6 @@ ${buildJsonLd(allVideos)}
                   <button type="button" class="seg-btn" data-alert-lang="both" aria-pressed="false" data-i18n="alertsLangBoth">Both</button>
                 </div>
               </div>
-              <div class="alerts-group">
-                <span class="alerts-label" data-i18n="alertsFreqLabel">Frequency</span>
-                <div class="seg-group" role="radiogroup" aria-label="Alert frequency">
-                  <button type="button" class="seg-btn active" data-alert-cadence="instant" aria-pressed="true" data-i18n="alertsFreqInstant">Every new lesson (3+/week)</button>
-                  <button type="button" class="seg-btn" data-alert-cadence="weekly" aria-pressed="false" data-i18n="alertsFreqWeekly">Weekly recap (1/week)</button>
-                </div>
-              </div>
             </div>
             <div class="alerts-input-row">
               <input id="alertEmail" class="alerts-email-input" type="email" maxlength="128" required placeholder="you@example.com" autocomplete="email" aria-label="Email address" />
@@ -1086,7 +1079,7 @@ ${ptLines || "- Coming soon: " + PLAYLIST_PT_URL}
         <p><strong>Effective Date:</strong> ${today}</p>
         <p><strong>thisisguspro.com</strong> is a static informational creator hub operated by Gustavo (ThisIsGusPro). We do not run behavioral ad trackers, do not sell personal data, and do not store payment card numbers on this website.</p>
         <h2>1. Data We Collect</h2>
-        <p>This website stores your optional language (EN/PT-BR), theme (Abyss/Daylight), and privacy notice dismissal locally in your browser's <code>localStorage</code>. If you voluntarily sign up for New Lesson Email Alerts, we store only your email address, chosen language, chosen frequency (3+/week or weekly recap), confirmation status, and consent timestamp in our encrypted Cloudflare D1 subscriber table solely to deliver those alerts. All voluntary creator contributions occur directly on third-party payment platforms (Stripe, PayPal, Cash App, Venmo, PIX, or Zelle) under their respective privacy policies.</p>
+        <p>This website stores your optional language (EN/PT-BR), theme (Abyss/Daylight), and privacy notice dismissal locally in your browser's <code>localStorage</code>. If you voluntarily sign up for New Lesson Email Alerts, we store only your email address, chosen language (English, Portuguese, or Both), confirmation status, and consent timestamp in our encrypted Cloudflare D1 subscriber table solely to deliver those alerts. All voluntary creator contributions occur directly on third-party payment platforms (Stripe, PayPal, Cash App, Venmo, PIX, or Zelle) under their respective privacy policies.</p>
         <h2>2. Embedded Video Privacy</h2>
         <p>YouTube lessons load using Google's privacy-enhanced domain (<code>youtube-nocookie.com</code>) only when you explicitly click to play a video.</p>
         <h2>3. Your CCPA/CPRA &amp; LGPD Rights</h2>

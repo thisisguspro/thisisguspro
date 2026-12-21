@@ -31,7 +31,7 @@ export async function onRequestPost(context) {
 
   const email = normalizeEmail(body?.email);
   const lang = ["en", "pt", "both"].includes(body?.lang) ? body.lang : null;
-  const cadence = ["instant", "weekly"].includes(body?.cadence) ? body.cadence : null;
+  const cadence = "instant";
   const consent = body?.consent === true;
   const uiLang = body?.ui_lang === "pt" ? "pt" : "en";
 
@@ -44,11 +44,11 @@ export async function onRequestPost(context) {
       400
     );
   }
-  if (!lang || !cadence) {
+  if (!lang) {
     return jsonResponse(
       {
         ok: false,
-        error: uiLang === "pt" ? "Escolha o idioma e a frequência dos avisos." : "Please select both language and frequency.",
+        error: uiLang === "pt" ? "Escolha o idioma dos avisos." : "Please select your preferred language.",
       },
       400
     );
@@ -73,9 +73,7 @@ export async function onRequestPost(context) {
   const confirmToken = randomToken(24);
   const unsubToken = randomToken(24);
   const consentText =
-    cadence === "instant"
-      ? "Accepted 3+ new-lesson email alerts per week (Mon/Wed/Fri + bonus), double opt-in, 1-click unsubscribe."
-      : "Accepted 1 weekly Sunday recap email, double opt-in, 1-click unsubscribe.";
+    "Accepted 3+ new-lesson email alerts per week (Mon/Wed/Fri + bonus), exclusive language segment, double opt-in, 1-click unsubscribe.";
 
   await env.ALERTS_DB.prepare(
     `INSERT INTO subscribers (

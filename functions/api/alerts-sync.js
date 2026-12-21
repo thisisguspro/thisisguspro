@@ -23,15 +23,20 @@ export async function onRequestGet(context) {
   }
 
   if (action === "subscribers") {
+    // Strictly mutually exclusive 3-bucket routing:
+    //   lang=en   -> ONLY subscribers with lang='en'
+    //   lang=pt   -> ONLY subscribers with lang='pt'
+    //   lang=both -> ONLY subscribers with lang='both' (1 combined bilingual email, NEVER double-sent!)
     const lang = url.searchParams.get("lang") || "en";
-    const cadence = url.searchParams.get("cadence") || "instant";
-    const allowedLangs = lang === "pt" ? ["pt", "both"] : lang === "en" ? ["en", "both"] : ["en", "pt", "both"];
+    if (!["en", "pt", "both"].includes(lang)) {
+      return jsonResponse({ ok: false, error: "Invalid lang bucket" }, 400);
+    }
     const res = await env.ALERTS_DB.prepare(
       `SELECT id, email, lang, cadence, unsub_token FROM subscribers
-       WHERE status = 'confirmed' AND cadence = ? AND lang IN (${allowedLangs.map(() => "?").join(",")})
+       WHERE status = 'confirmed' AND lang = ?
        ORDER BY id ASC`
     )
-      .bind(cadence, ...allowedLangs)
+      .bind(lang)
       .all();
     return jsonResponse({ ok: true, rows: res.results || [] });
   }

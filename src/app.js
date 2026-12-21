@@ -48,18 +48,13 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
       copiedPrefix: "Copied: ",
       alertsTitle: "New Lesson Alerts",
       alertsLangLabel: "Language",
-      alertsLangBoth: "Both",
-      alertsFreqLabel: "Frequency",
-      alertsFreqInstant: "Every new lesson (3+/week)",
-      alertsFreqWeekly: "Weekly recap (1/week)",
+      alertsLangBoth: "Both (1 combined email)",
       alertsSubmit: "Get Alerts",
       alertsSending: "Sending...",
       alertsConsentInstant:
         "I understand new lessons drop 3+ times a week (Mon/Wed/Fri + extras) and agree to receive email notifications. Unsubscribe in 1 click anytime.",
-      alertsConsentWeekly:
-        "I agree to receive 1 weekly Sunday email recap of new lessons. Unsubscribe in 1 click anytime.",
       alertsNeedEmail: "Please enter a valid email address.",
-      alertsNeedConsent: "Please check the consent box to confirm your frequency preference.",
+      alertsNeedConsent: "Please check the consent box to confirm email alerts.",
     },
     pt: {
       navSupport: "Apoiar",
@@ -107,18 +102,13 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
       copiedPrefix: "Copiado: ",
       alertsTitle: "Avisos de Novas Aulas",
       alertsLangLabel: "Idioma",
-      alertsLangBoth: "Ambos",
-      alertsFreqLabel: "Frequência",
-      alertsFreqInstant: "Cada nova aula (3+/semana)",
-      alertsFreqWeekly: "Resumo semanal (1/semana)",
+      alertsLangBoth: "Ambos (1 e-mail combinado)",
       alertsSubmit: "Ativar Avisos",
       alertsSending: "Enviando...",
       alertsConsentInstant:
         "Entendo que novas aulas saem 3 ou mais vezes por semana (Seg/Qua/Sex + extras) e concordo em receber avisos por e-mail. Cancele com 1 clique quando quiser.",
-      alertsConsentWeekly:
-        "Concordo em receber 1 resumo semanal por e-mail aos domingos. Cancele com 1 clique quando quiser.",
       alertsNeedEmail: "Informe um endereço de e-mail válido.",
-      alertsNeedConsent: "Marque a caixa de confirmação para escolher a frequência dos avisos.",
+      alertsNeedConsent: "Marque a caixa de confirmação para ativar os avisos por e-mail.",
     },
   };
 
@@ -379,16 +369,10 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
   const alertSubmitBtn = document.getElementById("alertSubmitBtn");
   const alertStatus = document.getElementById("alertStatus");
   let alertLangChoice = currentLang === "pt" ? "pt" : "en";
-  let alertCadenceChoice = "instant";
 
   function syncAlertButtons() {
     document.querySelectorAll("[data-alert-lang]").forEach((b) => {
       const on = b.getAttribute("data-alert-lang") === alertLangChoice;
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-    document.querySelectorAll("[data-alert-cadence]").forEach((b) => {
-      const on = b.getAttribute("data-alert-cadence") === alertCadenceChoice;
       b.classList.toggle("active", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
@@ -397,8 +381,7 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
   function syncAlertConsentCopy() {
     if (!alertConsentText) return;
     const dict = I18N[currentLang];
-    alertConsentText.textContent =
-      alertCadenceChoice === "weekly" ? dict.alertsConsentWeekly : dict.alertsConsentInstant;
+    alertConsentText.textContent = dict.alertsConsentInstant;
     syncAlertButtons();
   }
 
@@ -406,13 +389,6 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
     btn.addEventListener("click", () => {
       alertLangChoice = btn.getAttribute("data-alert-lang") || "en";
       syncAlertButtons();
-    });
-  });
-
-  document.querySelectorAll("[data-alert-cadence]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      alertCadenceChoice = btn.getAttribute("data-alert-cadence") || "instant";
-      syncAlertConsentCopy();
     });
   });
 
@@ -448,7 +424,7 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
           body: JSON.stringify({
             email: emailVal,
             lang: alertLangChoice,
-            cadence: alertCadenceChoice,
+            cadence: "instant",
             consent: true,
             ui_lang: currentLang,
             website: hp ? hp.value : "",

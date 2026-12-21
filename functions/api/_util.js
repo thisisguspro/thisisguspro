@@ -113,36 +113,40 @@ export function timingSafeEqualStr(a, b) {
   return diff === 0;
 }
 
-export async function sendConfirmViaResend(env, { email, lang, cadence, confirmUrl, unsubUrl }) {
+export async function sendConfirmViaResend(env, { email, lang, confirmUrl, unsubUrl }) {
   const apiKey = (env.RESEND_API_KEY || "").trim();
   if (!apiKey) return { sent: false, provider: "queued_local_smtp" };
 
   const isPt = lang === "pt";
-  const freqTxt =
-    cadence === "weekly"
-      ? isPt
-        ? "1 resumo semanal aos domingos"
-        : "1 weekly Sunday recap"
-      : isPt
-      ? "3 ou mais avisos por semana (a cada nova aula)"
-      : "3+ alerts per week (every new lesson)";
-
-  const subject = isPt
+  const isBoth = lang === "both";
+  const subject = isBoth
+    ? "Confirm your ThisIsGusPro alerts / Confirme seus avisos"
+    : isPt
     ? "Confirme seus avisos de novas aulas — ThisIsGusPro"
     : "Confirm your new-lesson alerts — ThisIsGusPro";
 
-  const html = isPt
+  const html = isBoth
+    ? `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:560px;margin:0 auto;background:#081020;color:#eef7f9;padding:28px;border-radius:16px;border:1px solid #00f0d4;">
+        <h2 style="color:#00f0d4;margin-top:0;">Confirm your ThisIsGusPro alerts</h2>
+        <p>You selected <strong>English + Português</strong>. Whenever a new lesson goes live, you will receive <strong>one combined bilingual email</strong> (English on top, Portuguese underneath — never two separate emails).</p>
+        <p><a href="${escapeHtml(confirmUrl)}" style="display:inline-block;padding:12px 22px;background:#00f0d4;color:#041118;font-weight:700;text-decoration:none;border-radius:10px;">Confirm Alerts / Confirmar Avisos</a></p>
+        <hr style="border:none;border-top:1px solid rgba(148,163,184,.25);margin:20px 0;">
+        <h3 style="color:#00f0d4;margin:0 0 8px;">Confirme seus avisos no ThisIsGusPro</h3>
+        <p>Você escolheu <strong>Inglês + Português</strong>. Sempre que sair uma nova aula, enviaremos <strong>um único e-mail combinado nos dois idiomas</strong> (nunca dois e-mails separados).</p>
+        <p style="font-size:12px;color:#94a3b8;margin-top:18px;">Didn't sign up? Ignore or <a href="${escapeHtml(unsubUrl)}" style="color:#00f0d4;">unsubscribe in 1 click</a> · <a href="${escapeHtml(unsubUrl)}" style="color:#00f0d4;">cancelar com 1 clique</a>.<br>ThisIsGusPro · Orange County, CA · thisisguspro@gmail.com</p>
+      </div>`
+    : isPt
     ? `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:560px;margin:0 auto;background:#081020;color:#eef7f9;padding:28px;border-radius:16px;border:1px solid #00f0d4;">
         <h2 style="color:#00f0d4;margin-top:0;">Confirme seu e-mail no ThisIsGusPro</h2>
-        <p>Você pediu para receber avisos de novas aulas em <strong>${escapeHtml(lang === "both" ? "Português + Inglês" : "Português")}</strong> (${escapeHtml(freqTxt)}).</p>
+        <p>Você pediu para receber avisos de novas aulas em <strong>Português (BR)</strong> (3+ aulas por semana).</p>
         <p><a href="${escapeHtml(confirmUrl)}" style="display:inline-block;padding:12px 22px;background:#00f0d4;color:#041118;font-weight:700;text-decoration:none;border-radius:10px;">Confirmar Inscrição</a></p>
-        <p style="font-size:12px;color:#94a3b8;">Se você não pediu isso, basta ignorar ou <a href="${escapeHtml(unsubUrl)}" style="color:#00f0d4;">cancelar com 1 clique</a>. ThisIsGusPro · Orange County, CA · thisisguspro@gmail.com</p>
+        <p style="font-size:12px;color:#94a3b8;">Não pediu isso? Basta ignorar ou <a href="${escapeHtml(unsubUrl)}" style="color:#00f0d4;">cancelar com 1 clique</a>.<br>ThisIsGusPro · Orange County, CA · thisisguspro@gmail.com</p>
       </div>`
     : `<div style="font-family:Segoe UI,Arial,sans-serif;max-width:560px;margin:0 auto;background:#081020;color:#eef7f9;padding:28px;border-radius:16px;border:1px solid #00f0d4;">
         <h2 style="color:#00f0d4;margin-top:0;">Confirm your ThisIsGusPro lesson alerts</h2>
-        <p>You requested new-lesson notifications in <strong>${escapeHtml(lang === "both" ? "English + Portuguese" : "English")}</strong> (${escapeHtml(freqTxt)}).</p>
+        <p>You signed up for new-lesson notifications in <strong>English</strong> (3+ lessons per week).</p>
         <p><a href="${escapeHtml(confirmUrl)}" style="display:inline-block;padding:12px 22px;background:#00f0d4;color:#041118;font-weight:700;text-decoration:none;border-radius:10px;">Confirm Email Alerts</a></p>
-        <p style="font-size:12px;color:#94a3b8;">Didn't request this? Simply ignore it or <a href="${escapeHtml(unsubUrl)}" style="color:#00f0d4;">unsubscribe in 1 click</a>. ThisIsGusPro · Orange County, CA · thisisguspro@gmail.com</p>
+        <p style="font-size:12px;color:#94a3b8;">Didn't sign up? Simply ignore it or <a href="${escapeHtml(unsubUrl)}" style="color:#00f0d4;">unsubscribe in 1 click</a>.<br>ThisIsGusPro · Orange County, CA · thisisguspro@gmail.com</p>
       </div>`;
 
   const r = await fetch("https://api.resend.com/emails", {
@@ -152,7 +156,8 @@ export async function sendConfirmViaResend(env, { email, lang, cadence, confirmU
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: env.ALERTS_FROM_EMAIL || "ThisIsGusPro <lessons@thisisguspro.com>",
+      from: env.ALERTS_FROM_EMAIL || "ThisIsGusPro <alerts@thisisguspro.com>",
+      reply_to: "thisisguspro@gmail.com",
       to: [email],
       subject,
       html,
