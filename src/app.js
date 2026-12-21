@@ -615,11 +615,15 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
     alertsForm.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const dict = I18N[currentLang];
-      const emailVal = alertEmail.value.trim();
+      const emailVal = alertEmail.value
+        .normalize("NFKC")
+        .replace(/[\s\u00A0\u200B-\u200F\u202A-\u202E\u2060\uFEFF]+/g, "")
+        .toLowerCase();
+      alertEmail.value = emailVal;
       alertStatus.hidden = false;
       alertStatus.className = "alerts-status";
 
-      if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+      if (!emailVal || !/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(emailVal)) {
         alertStatus.classList.add("err");
         alertStatus.textContent = dict.alertsNeedEmail;
         alertEmail.focus();

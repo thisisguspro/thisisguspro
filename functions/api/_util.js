@@ -61,7 +61,10 @@ export function escapeHtml(str) {
 }
 
 export function normalizeEmail(raw) {
-  const s = String(raw || "").normalize("NFKC").trim().toLowerCase();
+  const s = String(raw || "")
+    .normalize("NFKC")
+    .replace(/[\s\u00A0\u200B-\u200F\u202A-\u202E\u2060\uFEFF]+/g, "")
+    .toLowerCase();
   if (!s || s.length > 128) return null;
   if (!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(s)) return null;
   return s;

@@ -885,7 +885,7 @@ ${buildJsonLd(allVideos)}
               </div>
             </div>
             <div class="alerts-input-row">
-              <input id="alertEmail" class="alerts-email-input" type="email" maxlength="128" required placeholder="you@example.com" autocomplete="email" aria-label="Email address" />
+              <input id="alertEmail" class="alerts-email-input" type="text" inputmode="email" maxlength="128" required placeholder="you@example.com" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Email address" />
               <button id="alertSubmitBtn" type="submit" class="btn btn-primary btn-burst" data-i18n="alertsSubmit">Get Alerts</button>
             </div>
             <label class="alerts-consent">
