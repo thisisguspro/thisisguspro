@@ -157,12 +157,12 @@ export async function sendConfirmViaResend(env, { email, lang, confirmUrl, unsub
     },
     body: JSON.stringify({
       from: env.ALERTS_FROM_EMAIL || "ThisIsGusPro <alerts@thisisguspro.com>",
-      reply_to: "thisisguspro@gmail.com",
+      reply_to: "contact@thisisguspro.com",
       to: [email],
       subject,
       html,
       headers: {
-        "List-Unsubscribe": `<${unsubUrl}>`,
+        "List-Unsubscribe": `<${unsubUrl}>, <mailto:unsubscribe@thisisguspro.com?subject=unsubscribe>`,
         "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
       },
     }),
