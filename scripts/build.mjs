@@ -857,13 +857,17 @@ ${buildJsonLd(allVideos)}
         </div>
       </section>
 
-      <!-- New Lesson Email Alerts -->
+      <!-- New Lesson Alerts (Email + WhatsApp Channels) -->
       <section id="alerts" class="reveal" aria-labelledby="alerts-heading">
         <div class="sec-head">
           <h2 id="alerts-heading" data-i18n="alertsTitle">New Lesson Alerts</h2>
+          <div class="seg-group alerts-mode-tabs" role="tablist" aria-label="Notification method">
+            <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-alert-channel="email" data-i18n="alertsTabEmail">Email</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-alert-channel="whatsapp" data-i18n="alertsTabWa">WhatsApp</button>
+          </div>
         </div>
         <div class="fx-card alerts-card" data-tint="0.6">
-          <form id="alertsForm" class="alerts-form" novalidate>
+          <form id="alertsForm" class="alerts-form" data-alert-panel="email" novalidate>
             <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
             <div class="alerts-controls">
               <div class="alerts-group">
@@ -871,7 +875,7 @@ ${buildJsonLd(allVideos)}
                 <div class="seg-group" role="radiogroup" aria-label="Alert language">
                   <button type="button" class="seg-btn active" data-alert-lang="en" aria-pressed="true">English</button>
                   <button type="button" class="seg-btn" data-alert-lang="pt" aria-pressed="false">Português (BR)</button>
-                  <button type="button" class="seg-btn" data-alert-lang="both" aria-pressed="false" data-i18n="alertsLangBoth">Both</button>
+                  <button type="button" class="seg-btn" data-alert-lang="both" aria-pressed="false" data-i18n="alertsLangBoth">Both (1 combined email)</button>
                 </div>
               </div>
             </div>
@@ -885,6 +889,27 @@ ${buildJsonLd(allVideos)}
             </label>
             <div id="alertStatus" class="alerts-status" role="status" aria-live="polite" hidden></div>
           </form>
+
+          <div id="alertsWhatsapp" class="alerts-wa-panel" data-alert-panel="whatsapp" hidden>
+            <div class="wa-grid">
+              <a class="wa-channel-btn" href="https://whatsapp.com/channel/0029VbE7WQxJP20uuwf9rp3F" target="_blank" rel="noopener noreferrer">
+                <span class="wa-badge">EN</span>
+                <strong>ThisIsGusPro — English</strong>
+                <span class="wa-cta" data-i18n="waOpenChannel">Open WhatsApp Channel</span>
+              </a>
+              <a class="wa-channel-btn" href="https://whatsapp.com/channel/0029VbEMI407IUYNeh2S8I3G" target="_blank" rel="noopener noreferrer">
+                <span class="wa-badge">PT-BR</span>
+                <strong>ThisIsGusPro — Português</strong>
+                <span class="wa-cta" data-i18n="waOpenChannel">Open WhatsApp Channel</span>
+              </a>
+              <a class="wa-channel-btn" href="https://whatsapp.com/channel/0029VbEaOab4yltUg15R6C3a" target="_blank" rel="noopener noreferrer">
+                <span class="wa-badge">EN + PT</span>
+                <strong data-i18n="waBothName">ThisIsGusPro — Both Languages</strong>
+                <span class="wa-cta" data-i18n="waOpenChannel">Open WhatsApp Channel</span>
+              </a>
+            </div>
+            <p class="wa-note" data-i18n="waPrivacyNote">Private 1-way channel — your phone number stays hidden. Tap Follow, then tap the bell icon at the top.</p>
+          </div>
         </div>
       </section>
 

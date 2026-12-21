@@ -47,6 +47,8 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
       cookieOk: "Got it",
       copiedPrefix: "Copied: ",
       alertsTitle: "New Lesson Alerts",
+      alertsTabEmail: "Email",
+      alertsTabWa: "WhatsApp",
       alertsLangLabel: "Language",
       alertsLangBoth: "Both (1 combined email)",
       alertsSubmit: "Get Alerts",
@@ -55,6 +57,10 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
         "I understand new lessons drop 3+ times a week (Mon/Wed/Fri + extras) and agree to receive email notifications. Unsubscribe in 1 click anytime.",
       alertsNeedEmail: "Please enter a valid email address.",
       alertsNeedConsent: "Please check the consent box to confirm email alerts.",
+      waBothName: "ThisIsGusPro — Both Languages",
+      waOpenChannel: "Open WhatsApp Channel",
+      waPrivacyNote:
+        "Private 1-way channel — your phone number stays hidden. Tap Follow, then tap the bell icon at the top.",
     },
     pt: {
       navSupport: "Apoiar",
@@ -101,6 +107,8 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
       cookieOk: "Entendi",
       copiedPrefix: "Copiado: ",
       alertsTitle: "Avisos de Novas Aulas",
+      alertsTabEmail: "E-mail",
+      alertsTabWa: "WhatsApp",
       alertsLangLabel: "Idioma",
       alertsLangBoth: "Ambos (1 e-mail combinado)",
       alertsSubmit: "Ativar Avisos",
@@ -109,6 +117,10 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
         "Entendo que novas aulas saem 3 ou mais vezes por semana (Seg/Qua/Sex + extras) e concordo em receber avisos por e-mail. Cancele com 1 clique quando quiser.",
       alertsNeedEmail: "Informe um endereço de e-mail válido.",
       alertsNeedConsent: "Marque a caixa de confirmação para ativar os avisos por e-mail.",
+      waBothName: "ThisIsGusPro — Inglês + Português",
+      waOpenChannel: "Abrir Canal no WhatsApp",
+      waPrivacyNote:
+        "Canal privado — ninguém vê seu número. Toque em Seguir e ative o sininho no topo.",
     },
   };
 
@@ -389,6 +401,20 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
     btn.addEventListener("click", () => {
       alertLangChoice = btn.getAttribute("data-alert-lang") || "en";
       syncAlertButtons();
+    });
+  });
+
+  document.querySelectorAll("[data-alert-channel]").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const ch = tab.getAttribute("data-alert-channel") || "email";
+      document.querySelectorAll("[data-alert-channel]").forEach((t) => {
+        const on = t.getAttribute("data-alert-channel") === ch;
+        t.classList.toggle("active", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      document.querySelectorAll("[data-alert-panel]").forEach((p) => {
+        p.hidden = p.getAttribute("data-alert-panel") !== ch;
+      });
     });
   });
 
