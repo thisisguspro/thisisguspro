@@ -709,8 +709,8 @@ ${buildJsonLd(allVideos)}
         </a>
         <nav class="nav-links" aria-label="Primary navigation">
           <a href="#support" data-i18n="navSupport">Support</a>
-          <a href="#videos" data-i18n="navVideos">ProTips &amp; Lessons</a>
           <a href="#alerts" data-i18n="navAlerts">Alerts</a>
+          <a href="#videos" data-i18n="navVideos">ProTips &amp; Lessons</a>
           <a href="#ecosystem" data-i18n="navEcosystem">Ecosystem</a>
         </nav>
         <div class="header-actions">
@@ -833,30 +833,6 @@ ${buildJsonLd(allVideos)}
         </p>
       </section>
 
-      <!-- Videos -->
-      <section id="videos" class="reveal" aria-labelledby="videos-heading">
-        <div class="sec-head">
-          <h2 id="videos-heading" data-i18n="videosTitle">ThisIsGusPro Videos &amp; ProTips</h2>
-          <a id="playlistBtn" class="btn btn-secondary" href="${esc(PLAYLIST_EN_URL)}" data-en-url="${esc(PLAYLIST_EN_URL)}" data-pt-url="${esc(PLAYLIST_PT_URL)}" target="_blank" rel="noopener noreferrer" data-i18n="openPlaylist">YouTube Playlist</a>
-        </div>
-
-        <div class="video-toolbar">
-          <div class="lang-tabs" role="tablist" aria-label="Video language">
-            <button type="button" class="lang-tab active" role="tab" aria-selected="true" data-lang-tab="en">English</button>
-            <button type="button" class="lang-tab" role="tab" aria-selected="false" data-lang-tab="pt">Português (BR)</button>
-          </div>
-          <div class="video-search-wrap">
-            ${SEARCH_ICON_SVG}
-            <input id="videoSearch" class="video-search-input" type="search" placeholder="Search" aria-label="Search videos" autocomplete="off" />
-            <button id="videoSearchClear" class="video-search-clear" type="button" aria-label="Clear search" hidden>&times;</button>
-          </div>
-        </div>
-
-        <div id="videoGrid" class="video-grid" data-en-json="/videos.en.json?v=${enJsonHash}" data-pt-json="/videos.pt.json?v=${ptJsonHash}">
-          ${renderVideoCards(enRes.videos, "en")}
-        </div>
-      </section>
-
       <!-- New Lesson Alerts (Email + WhatsApp Channels) -->
       <section id="alerts" class="reveal" aria-labelledby="alerts-heading">
         <div class="sec-head">
@@ -910,6 +886,30 @@ ${buildJsonLd(allVideos)}
             </div>
             <p class="wa-note" data-i18n="waPrivacyNote">Private 1-way channel — your phone number stays hidden. Tap Follow, then tap the bell icon at the top.</p>
           </div>
+        </div>
+      </section>
+
+      <!-- Videos -->
+      <section id="videos" class="reveal" aria-labelledby="videos-heading">
+        <div class="sec-head">
+          <h2 id="videos-heading" data-i18n="videosTitle">ThisIsGusPro Videos &amp; ProTips</h2>
+          <a id="playlistBtn" class="btn btn-secondary" href="${esc(PLAYLIST_EN_URL)}" data-en-url="${esc(PLAYLIST_EN_URL)}" data-pt-url="${esc(PLAYLIST_PT_URL)}" target="_blank" rel="noopener noreferrer" data-i18n="openPlaylist">YouTube Playlist</a>
+        </div>
+
+        <div class="video-toolbar">
+          <div class="lang-tabs" role="tablist" aria-label="Video language">
+            <button type="button" class="lang-tab active" role="tab" aria-selected="true" data-lang-tab="en">English</button>
+            <button type="button" class="lang-tab" role="tab" aria-selected="false" data-lang-tab="pt">Português (BR)</button>
+          </div>
+          <div class="video-search-wrap">
+            ${SEARCH_ICON_SVG}
+            <input id="videoSearch" class="video-search-input" type="search" placeholder="Search" aria-label="Search videos" autocomplete="off" />
+            <button id="videoSearchClear" class="video-search-clear" type="button" aria-label="Clear search" hidden>&times;</button>
+          </div>
+        </div>
+
+        <div id="videoGrid" class="video-grid" data-en-json="/videos.en.json?v=${enJsonHash}" data-pt-json="/videos.pt.json?v=${ptJsonHash}">
+          ${renderVideoCards(enRes.videos, "en")}
         </div>
       </section>
 
