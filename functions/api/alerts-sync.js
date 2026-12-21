@@ -41,6 +41,21 @@ export async function onRequestGet(context) {
     return jsonResponse({ ok: true, rows: res.results || [] });
   }
 
+  if (action === "push_subscribers") {
+    const lang = url.searchParams.get("lang") || "en";
+    if (!["en", "pt", "both"].includes(lang)) {
+      return jsonResponse({ ok: false, error: "Invalid lang bucket" }, 400);
+    }
+    const res = await env.ALERTS_DB.prepare(
+      `SELECT id, endpoint, endpoint_hash, p256dh, auth, lang FROM push_subscribers
+       WHERE lang = ?
+       ORDER BY id ASC`
+    )
+      .bind(lang)
+      .all();
+    return jsonResponse({ ok: true, rows: res.results || [] });
+  }
+
   if (action === "broadcasts") {
     const res = await env.ALERTS_DB.prepare(
       "SELECT video_id, lang, title, sent_count, sent_at FROM broadcast_log ORDER BY id DESC LIMIT 100"
@@ -81,6 +96,13 @@ export async function onRequestPost(context) {
       .bind(String(body.video_id), String(body.lang || "en"), String(body.title || ""), Number(body.sent_count || 0), now)
       .run();
     return jsonResponse({ ok: true });
+  }
+
+  if (body.action === "prune_push_endpoint" && body.endpoint_hash) {
+    await env.ALERTS_DB.prepare("DELETE FROM push_subscribers WHERE endpoint_hash = ?")
+      .bind(String(body.endpoint_hash))
+      .run();
+    return jsonResponse({ ok: true, pruned: true });
   }
 
   return jsonResponse({ ok: false, error: "Unknown action" }, 400);

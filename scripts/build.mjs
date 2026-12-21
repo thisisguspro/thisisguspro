@@ -680,6 +680,12 @@ async function main() {
   <meta name="description" content="Official hub for ThisIsGusPro (Gus): free ProTips &amp; University lessons covering tech, gaming tweaks, online safety, and practical skills, supported by the community." />
   <link rel="canonical" href="${esc(SITE_URL)}/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#040a14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ThisIsGusPro" />
   ${metaVerify}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="ThisIsGusPro" />
@@ -833,17 +839,40 @@ ${buildJsonLd(allVideos)}
         </p>
       </section>
 
-      <!-- New Lesson Alerts (Email + WhatsApp Channels) -->
+      <!-- New Lesson Alerts (Phone Push + Email + WhatsApp Channels) -->
       <section id="alerts" class="reveal" aria-labelledby="alerts-heading">
         <div class="sec-head">
           <h2 id="alerts-heading" data-i18n="alertsTitle">New Lesson Alerts</h2>
           <div class="seg-group alerts-mode-tabs" role="tablist" aria-label="Notification method">
-            <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-alert-channel="email" data-i18n="alertsTabEmail">Email</button>
+            <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-alert-channel="push" data-i18n="alertsTabPush">Phone Push</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-alert-channel="email" data-i18n="alertsTabEmail">Email</button>
             <button type="button" class="seg-btn" role="tab" aria-selected="false" data-alert-channel="whatsapp" data-i18n="alertsTabWa">WhatsApp</button>
           </div>
         </div>
         <div class="fx-card alerts-card" data-tint="0.6">
-          <form id="alertsForm" class="alerts-form" data-alert-panel="email" novalidate>
+          <div id="alertsPush" class="alerts-push-panel" data-alert-panel="push" data-vapid-key="BNmrdzbrboaxCTvor60C-qjyygNdVv32NIKf1LJRO8dCe48AZAWt6bs4DSHwhBiT6D3G0cMZT9qiT5p-yc1PiUU">
+            <div class="alerts-controls">
+              <div class="alerts-group">
+                <span class="alerts-label" data-i18n="alertsLangLabel">Language</span>
+                <div class="seg-group" role="radiogroup" aria-label="Phone notification language">
+                  <button type="button" class="seg-btn active" data-push-lang="en" aria-pressed="true">English</button>
+                  <button type="button" class="seg-btn" data-push-lang="pt" aria-pressed="false">Português (BR)</button>
+                  <button type="button" class="seg-btn" data-push-lang="both" aria-pressed="false" data-i18n="pushLangBoth">Both (1 alert)</button>
+                </div>
+              </div>
+            </div>
+            <div class="push-action-row">
+              <button id="pushEnableBtn" type="button" class="btn btn-primary btn-burst push-main-btn" data-i18n="pushEnable">Notify Me on This Phone</button>
+              <button id="pushDisableBtn" type="button" class="btn btn-secondary" data-i18n="pushDisable" hidden>Turn Off Alerts</button>
+            </div>
+            <div id="pushIosGuide" class="push-ios-guide" hidden>
+              <strong data-i18n="pushIosTitle">On iPhone (3 quick taps):</strong>
+              <span data-i18n="pushIosSteps">1. Tap the Share button at the bottom of Safari. 2. Tap "Add to Home Screen". 3. Open the new ThisIsGusPro icon and tap "Notify Me on This Phone".</span>
+            </div>
+            <div id="pushStatus" class="alerts-status" role="status" aria-live="polite" hidden></div>
+          </div>
+
+          <form id="alertsForm" class="alerts-form" data-alert-panel="email" hidden novalidate>
             <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
             <div class="alerts-controls">
               <div class="alerts-group">
@@ -989,6 +1018,40 @@ ${buildJsonLd(allVideos)}
   const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#04070d"/><path d="M32 9C20 9 12 18 12 28c0 6 3 11 7 14-6 4-11 9-13 15 4-2 8-3 11-2-2 4-3 7-1 9 4-4 7-7 11-7-1 4-1 7 2 9 2-4 3-7 3-7s1 3 3 7c3-2 3-5 2-9 4 0 7 3 11 7 2-2 1-5-1-9 3-1 7 0 11 2-2-6-7-11-13-15 4-3 7-8 7-14 0-10-8-19-20-19z" fill="#00f0d4"/><circle cx="25" cy="29" r="3" fill="#04070d"/><circle cx="39" cy="29" r="3" fill="#04070d"/></svg>`;
   fs.writeFileSync(path.join(DIST, "favicon.svg"), faviconSvg, "utf-8");
 
+  // PWA Service Worker, Manifest & Crisp Icons for One-Tap Phone Push Alerts
+  if (fs.existsSync(path.join(SRC, "sw.js"))) {
+    fs.copyFileSync(path.join(SRC, "sw.js"), path.join(DIST, "sw.js"));
+  }
+  const iconsDir = path.join(SRC, "icons");
+  if (fs.existsSync(iconsDir)) {
+    for (const f of ["icon-192.png", "icon-512.png", "apple-touch-icon.png"]) {
+      const fp = path.join(iconsDir, f);
+      if (fs.existsSync(fp)) fs.copyFileSync(fp, path.join(DIST, f));
+    }
+  }
+  fs.writeFileSync(
+    path.join(DIST, "manifest.webmanifest"),
+    JSON.stringify(
+      {
+        name: "ThisIsGusPro — Free Lessons",
+        short_name: "ThisIsGusPro",
+        description: "Free practical lessons in English and Português by Gus.",
+        start_url: "/#videos",
+        scope: "/",
+        display: "standalone",
+        background_color: "#040a14",
+        theme_color: "#040a14",
+        icons: [
+          { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
+          { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
+        ],
+      },
+      null,
+      2
+    ),
+    "utf-8"
+  );
+
   const cfHeaders = `/*
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
@@ -996,7 +1059,15 @@ ${buildJsonLd(allVideos)}
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
   Cross-Origin-Opener-Policy: same-origin-allow-popups
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com https://i1.ytimg.com https://i2.ytimg.com https://i3.ytimg.com https://i4.ytimg.com data:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' https://cloudflareinsights.com; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com https://i1.ytimg.com https://i2.ytimg.com https://i3.ytimg.com https://i4.ytimg.com data:; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self' https://cloudflareinsights.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'
+
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+  Service-Worker-Allowed: /
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Cache-Control: public, max-age=3600
 
 /
   Cache-Control: public, max-age=0, must-revalidate
@@ -1104,7 +1175,7 @@ ${ptLines || "- Coming soon: " + PLAYLIST_PT_URL}
         <p><strong>Effective Date:</strong> ${today}</p>
         <p><strong>thisisguspro.com</strong> is a static informational creator hub operated by Gustavo (ThisIsGusPro). We do not run behavioral ad trackers, do not sell personal data, and do not store payment card numbers on this website.</p>
         <h2>1. Data We Collect</h2>
-        <p>This website stores your optional language (EN/PT-BR), theme (Abyss/Daylight), and privacy notice dismissal locally in your browser's <code>localStorage</code>. If you voluntarily sign up for New Lesson Email Alerts, we store only your email address, chosen language (English, Portuguese, or Both), double opt-in confirmation status, and consent timestamp in our Cloudflare D1 database (processed via Cloudflare and Resend in the United States under LGPD Art. 33 and CCPA) solely to deliver those lesson alerts. Clicking unsubscribe permanently deletes your record immediately. All voluntary creator contributions occur directly on third-party payment platforms (Stripe, PayPal, Cash App, Venmo, PIX, or Zelle) under their respective privacy policies.</p>
+        <p>This website stores your optional language (EN/PT-BR), theme (Abyss/Daylight), and privacy notice dismissal locally in your browser's <code>localStorage</code>. If you voluntarily enable One-Tap Phone Push Alerts, we store only your anonymous browser push endpoint and chosen language (zero phone numbers, zero names) in Cloudflare D1 solely to send new-lesson alerts, and tapping Turn Off deletes it immediately. If you voluntarily sign up for New Lesson Email Alerts, we store only your email address, chosen language (English, Portuguese, or Both), double opt-in confirmation status, and consent timestamp in our Cloudflare D1 database (processed via Cloudflare and Resend in the United States under LGPD Art. 33 and CCPA) solely to deliver those lesson alerts. Clicking unsubscribe permanently deletes your record immediately. All voluntary creator contributions occur directly on third-party payment platforms (Stripe, PayPal, Cash App, Venmo, PIX, or Zelle) under their respective privacy policies.</p>
         <h2>2. Embedded Video Privacy</h2>
         <p>YouTube lessons load using Google's privacy-enhanced domain (<code>youtube-nocookie.com</code>) only when you explicitly click to play a video.</p>
         <h2>3. Your CCPA/CPRA &amp; LGPD Rights</h2>

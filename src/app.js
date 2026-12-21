@@ -47,10 +47,23 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
       cookieOk: "Got it",
       copiedPrefix: "Copied: ",
       alertsTitle: "New Lesson Alerts",
+      alertsTabPush: "Phone Push",
       alertsTabEmail: "Email",
       alertsTabWa: "WhatsApp",
       alertsLangLabel: "Language",
       alertsLangBoth: "Both (1 combined email)",
+      pushLangBoth: "Both (1 alert)",
+      pushEnable: "Notify Me on This Phone",
+      pushUpdate: "Update Language",
+      pushWorking: "Activating...",
+      pushDisable: "Turn Off Alerts",
+      pushActiveMsg: "Phone alerts are active on this device.",
+      pushDisabledMsg: "Phone alerts turned off and removed.",
+      pushBlockedMsg: "Notifications are blocked in your browser settings. Allow notifications for thisisguspro.com and tap again.",
+      pushUnsupportedMsg: "This browser does not support push alerts — use Email or WhatsApp above.",
+      pushIosTitle: "On iPhone (3 quick taps):",
+      pushIosSteps:
+        '1. Tap the Share button at the bottom of Safari. 2. Tap "Add to Home Screen". 3. Open the new ThisIsGusPro icon and tap "Notify Me on This Phone".',
       alertsSubmit: "Get Alerts",
       alertsSending: "Sending...",
       alertsConsentInstant:
@@ -107,10 +120,23 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
       cookieOk: "Entendi",
       copiedPrefix: "Copiado: ",
       alertsTitle: "Avisos de Novas Aulas",
+      alertsTabPush: "Celular (Push)",
       alertsTabEmail: "E-mail",
       alertsTabWa: "WhatsApp",
       alertsLangLabel: "Idioma",
       alertsLangBoth: "Ambos (1 e-mail combinado)",
+      pushLangBoth: "Ambos (1 aviso)",
+      pushEnable: "Ativar Avisos Neste Celular",
+      pushUpdate: "Atualizar Idioma",
+      pushWorking: "Ativando...",
+      pushDisable: "Desativar Avisos",
+      pushActiveMsg: "Avisos no celular estão ativos neste aparelho.",
+      pushDisabledMsg: "Avisos no celular desativados e removidos.",
+      pushBlockedMsg: "As notificações estão bloqueadas no navegador. Permita notificações para thisisguspro.com e tente novamente.",
+      pushUnsupportedMsg: "Este navegador não suporta notificações push — use E-mail ou WhatsApp acima.",
+      pushIosTitle: "No iPhone (3 toques rápidos):",
+      pushIosSteps:
+        '1. Toque no botão Compartilhar na parte de baixo do Safari. 2. Toque em "Adicionar à Tela de Início". 3. Abra o ícone ThisIsGusPro e toque em "Ativar Avisos Neste Celular".',
       alertsSubmit: "Ativar Avisos",
       alertsSending: "Enviando...",
       alertsConsentInstant:
@@ -370,6 +396,7 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
 
     if (updateUrl) syncUrlState();
     syncAlertConsentCopy();
+    if (typeof syncPushButtons === "function") syncPushButtons();
     renderVideos();
   }
 
@@ -406,7 +433,7 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
 
   document.querySelectorAll("[data-alert-channel]").forEach((tab) => {
     tab.addEventListener("click", () => {
-      const ch = tab.getAttribute("data-alert-channel") || "email";
+      const ch = tab.getAttribute("data-alert-channel") || "push";
       document.querySelectorAll("[data-alert-channel]").forEach((t) => {
         const on = t.getAttribute("data-alert-channel") === ch;
         t.classList.toggle("active", on);
@@ -417,6 +444,172 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
       });
     });
   });
+
+  // One-Tap W3C VAPID Phone Push Alerts ($0/mo, Cloudflare D1)
+  const pushPanel = document.getElementById("alertsPush");
+  const pushEnableBtn = document.getElementById("pushEnableBtn");
+  const pushDisableBtn = document.getElementById("pushDisableBtn");
+  const pushStatus = document.getElementById("pushStatus");
+  const pushIosGuide = document.getElementById("pushIosGuide");
+  let pushLangChoice = currentLang === "pt" ? "pt" : "en";
+  let pushActive = false;
+
+  function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const raw = atob(base64);
+    const arr = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+    return arr;
+  }
+
+  function isIosSafariNotStandalone() {
+    const ua = navigator.userAgent || "";
+    const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    return isIos && !standalone;
+  }
+
+  function syncPushButtons() {
+    document.querySelectorAll("[data-push-lang]").forEach((b) => {
+      const on = b.getAttribute("data-push-lang") === pushLangChoice;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (pushEnableBtn) {
+      pushEnableBtn.textContent = pushActive ? I18N[currentLang].pushUpdate : I18N[currentLang].pushEnable;
+    }
+    if (pushDisableBtn) pushDisableBtn.hidden = !pushActive;
+  }
+
+  document.querySelectorAll("[data-push-lang]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      pushLangChoice = btn.getAttribute("data-push-lang") || "en";
+      syncPushButtons();
+    });
+  });
+
+  async function initPushState() {
+    if (!pushPanel || !pushEnableBtn) return;
+    if (isIosSafariNotStandalone() && pushIosGuide) {
+      pushIosGuide.hidden = false;
+    }
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    try {
+      const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) {
+        pushActive = true;
+        const savedLang = localStorage.getItem("guspro_push_lang");
+        if (savedLang === "en" || savedLang === "pt" || savedLang === "both") pushLangChoice = savedLang;
+        syncPushButtons();
+        if (pushStatus) {
+          pushStatus.hidden = false;
+          pushStatus.className = "alerts-status ok";
+          pushStatus.textContent = I18N[currentLang].pushActiveMsg;
+        }
+      }
+    } catch {
+      // ignore initial registration errors cleanly
+    }
+  }
+
+  if (pushPanel && pushEnableBtn && pushStatus) {
+    pushEnableBtn.addEventListener("click", async () => {
+      const dict = I18N[currentLang];
+      pushStatus.hidden = false;
+      pushStatus.className = "alerts-status";
+
+      if (isIosSafariNotStandalone()) {
+        if (pushIosGuide) pushIosGuide.hidden = false;
+        pushStatus.classList.add("err");
+        pushStatus.textContent = dict.pushIosTitle + " " + dict.pushIosSteps;
+        return;
+      }
+      if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+        pushStatus.classList.add("err");
+        pushStatus.textContent = dict.pushUnsupportedMsg;
+        return;
+      }
+
+      pushEnableBtn.disabled = true;
+      pushEnableBtn.textContent = dict.pushWorking;
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") {
+          pushStatus.classList.add("err");
+          pushStatus.textContent = dict.pushBlockedMsg;
+          return;
+        }
+        const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+        await navigator.serviceWorker.ready;
+        const vapidKey = pushPanel.getAttribute("data-vapid-key") || "";
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(vapidKey),
+          });
+        }
+        const subJson = sub.toJSON();
+        const res = await fetch("/api/push-subscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            endpoint: subJson.endpoint,
+            keys: subJson.keys,
+            lang: pushLangChoice,
+            ui_lang: currentLang,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          pushActive = true;
+          localStorage.setItem("guspro_push_lang", pushLangChoice);
+          pushStatus.classList.add("ok");
+          pushStatus.textContent = data.message || dict.pushActiveMsg;
+        } else {
+          pushStatus.classList.add("err");
+          pushStatus.textContent = data.error || "Could not activate alerts.";
+        }
+      } catch {
+        pushStatus.classList.add("err");
+        pushStatus.textContent = dict.pushUnsupportedMsg;
+      } finally {
+        pushEnableBtn.disabled = false;
+        syncPushButtons();
+      }
+    });
+  }
+
+  if (pushDisableBtn && pushStatus) {
+    pushDisableBtn.addEventListener("click", async () => {
+      const dict = I18N[currentLang];
+      try {
+        const reg = await navigator.serviceWorker.getRegistration("/");
+        const sub = reg ? await reg.pushManager.getSubscription() : null;
+        if (sub) {
+          const endpoint = sub.endpoint;
+          await sub.unsubscribe();
+          await fetch("/api/push-unsubscribe", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ endpoint }),
+          });
+        }
+        pushActive = false;
+        localStorage.removeItem("guspro_push_lang");
+        syncPushButtons();
+        pushStatus.hidden = false;
+        pushStatus.className = "alerts-status ok";
+        pushStatus.textContent = dict.pushDisabledMsg;
+      } catch {
+        // ignore
+      }
+    });
+  }
+
+  initPushState();
 
   if (alertsForm && alertEmail && alertConsent && alertSubmitBtn && alertStatus) {
     alertsForm.addEventListener("submit", async (ev) => {
