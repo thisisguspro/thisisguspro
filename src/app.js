@@ -5,6 +5,7 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
     en: {
       navSupport: "Support",
       navVideos: "ProTips & Lessons",
+      navAlerts: "Alerts",
       navEcosystem: "Ecosystem",
       heroEyebrow: "ProTips & University",
       heroH1Pre: "Real-life skills, ",
@@ -45,10 +46,25 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
         "No tracking cookies or third-party ad trackers. YouTube videos use youtube-nocookie.com only when you click play.",
       cookieOk: "Got it",
       copiedPrefix: "Copied: ",
+      alertsTitle: "New Lesson Alerts",
+      alertsLangLabel: "Language",
+      alertsLangBoth: "Both",
+      alertsFreqLabel: "Frequency",
+      alertsFreqInstant: "Every new lesson (3+/week)",
+      alertsFreqWeekly: "Weekly recap (1/week)",
+      alertsSubmit: "Get Alerts",
+      alertsSending: "Sending...",
+      alertsConsentInstant:
+        "I understand new lessons drop 3+ times a week (Mon/Wed/Fri + extras) and agree to receive email notifications. Unsubscribe in 1 click anytime.",
+      alertsConsentWeekly:
+        "I agree to receive 1 weekly Sunday email recap of new lessons. Unsubscribe in 1 click anytime.",
+      alertsNeedEmail: "Please enter a valid email address.",
+      alertsNeedConsent: "Please check the consent box to confirm your frequency preference.",
     },
     pt: {
       navSupport: "Apoiar",
       navVideos: "Vídeos e Aulas",
+      navAlerts: "Avisos",
       navEcosystem: "Ecossistema",
       heroEyebrow: "ProTips & University",
       heroH1Pre: "Aulas práticas, ",
@@ -89,6 +105,20 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
         "Sem cookies de rastreamento ou anúncios. Os vídeos usam youtube-nocookie.com apenas quando você clica para assistir.",
       cookieOk: "Entendi",
       copiedPrefix: "Copiado: ",
+      alertsTitle: "Avisos de Novas Aulas",
+      alertsLangLabel: "Idioma",
+      alertsLangBoth: "Ambos",
+      alertsFreqLabel: "Frequência",
+      alertsFreqInstant: "Cada nova aula (3+/semana)",
+      alertsFreqWeekly: "Resumo semanal (1/semana)",
+      alertsSubmit: "Ativar Avisos",
+      alertsSending: "Enviando...",
+      alertsConsentInstant:
+        "Entendo que novas aulas saem 3 ou mais vezes por semana (Seg/Qua/Sex + extras) e concordo em receber avisos por e-mail. Cancele com 1 clique quando quiser.",
+      alertsConsentWeekly:
+        "Concordo em receber 1 resumo semanal por e-mail aos domingos. Cancele com 1 clique quando quiser.",
+      alertsNeedEmail: "Informe um endereço de e-mail válido.",
+      alertsNeedConsent: "Marque a caixa de confirmação para escolher a frequência dos avisos.",
     },
   };
 
@@ -337,7 +367,114 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
     }
 
     if (updateUrl) syncUrlState();
+    syncAlertConsentCopy();
     renderVideos();
+  }
+
+  // New-Lesson Email Alerts (Cloudflare Pages Functions + D1)
+  const alertsForm = document.getElementById("alertsForm");
+  const alertEmail = document.getElementById("alertEmail");
+  const alertConsent = document.getElementById("alertConsent");
+  const alertConsentText = document.getElementById("alertConsentText");
+  const alertSubmitBtn = document.getElementById("alertSubmitBtn");
+  const alertStatus = document.getElementById("alertStatus");
+  let alertLangChoice = currentLang === "pt" ? "pt" : "en";
+  let alertCadenceChoice = "instant";
+
+  function syncAlertButtons() {
+    document.querySelectorAll("[data-alert-lang]").forEach((b) => {
+      const on = b.getAttribute("data-alert-lang") === alertLangChoice;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    document.querySelectorAll("[data-alert-cadence]").forEach((b) => {
+      const on = b.getAttribute("data-alert-cadence") === alertCadenceChoice;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function syncAlertConsentCopy() {
+    if (!alertConsentText) return;
+    const dict = I18N[currentLang];
+    alertConsentText.textContent =
+      alertCadenceChoice === "weekly" ? dict.alertsConsentWeekly : dict.alertsConsentInstant;
+    syncAlertButtons();
+  }
+
+  document.querySelectorAll("[data-alert-lang]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      alertLangChoice = btn.getAttribute("data-alert-lang") || "en";
+      syncAlertButtons();
+    });
+  });
+
+  document.querySelectorAll("[data-alert-cadence]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      alertCadenceChoice = btn.getAttribute("data-alert-cadence") || "instant";
+      syncAlertConsentCopy();
+    });
+  });
+
+  if (alertsForm && alertEmail && alertConsent && alertSubmitBtn && alertStatus) {
+    alertsForm.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const dict = I18N[currentLang];
+      const emailVal = alertEmail.value.trim();
+      alertStatus.hidden = false;
+      alertStatus.className = "alerts-status";
+
+      if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+        alertStatus.classList.add("err");
+        alertStatus.textContent = dict.alertsNeedEmail;
+        alertEmail.focus();
+        return;
+      }
+      if (!alertConsent.checked) {
+        alertStatus.classList.add("err");
+        alertStatus.textContent = dict.alertsNeedConsent;
+        alertConsent.focus();
+        return;
+      }
+
+      alertSubmitBtn.disabled = true;
+      alertSubmitBtn.textContent = dict.alertsSending;
+      const hp = alertsForm.querySelector('input[name="website"]');
+
+      try {
+        const res = await fetch("/api/subscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: emailVal,
+            lang: alertLangChoice,
+            cadence: alertCadenceChoice,
+            consent: true,
+            ui_lang: currentLang,
+            website: hp ? hp.value : "",
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          alertStatus.classList.add("ok");
+          alertStatus.textContent = data.message || "Check your inbox to confirm!";
+          alertEmail.value = "";
+          alertConsent.checked = false;
+        } else {
+          alertStatus.classList.add("err");
+          alertStatus.textContent = data.error || "Could not save subscription. Please try again.";
+        }
+      } catch {
+        alertStatus.classList.add("err");
+        alertStatus.textContent =
+          currentLang === "pt"
+            ? "Não foi possível conectar agora. Tente novamente."
+            : "Connection error. Please try again.";
+      } finally {
+        alertSubmitBtn.disabled = false;
+        alertSubmitBtn.textContent = I18N[currentLang].alertsSubmit;
+      }
+    });
   }
 
   function setThemeDOM(theme) {

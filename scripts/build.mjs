@@ -710,6 +710,7 @@ ${buildJsonLd(allVideos)}
         <nav class="nav-links" aria-label="Primary navigation">
           <a href="#support" data-i18n="navSupport">Support</a>
           <a href="#videos" data-i18n="navVideos">ProTips &amp; Lessons</a>
+          <a href="#alerts" data-i18n="navAlerts">Alerts</a>
           <a href="#ecosystem" data-i18n="navEcosystem">Ecosystem</a>
         </nav>
         <div class="header-actions">
@@ -853,6 +854,44 @@ ${buildJsonLd(allVideos)}
 
         <div id="videoGrid" class="video-grid" data-en-json="/videos.en.json?v=${enJsonHash}" data-pt-json="/videos.pt.json?v=${ptJsonHash}">
           ${renderVideoCards(enRes.videos, "en")}
+        </div>
+      </section>
+
+      <!-- New Lesson Email Alerts -->
+      <section id="alerts" class="reveal" aria-labelledby="alerts-heading">
+        <div class="sec-head">
+          <h2 id="alerts-heading" data-i18n="alertsTitle">New Lesson Alerts</h2>
+        </div>
+        <div class="fx-card alerts-card" data-tint="0.6">
+          <form id="alertsForm" class="alerts-form" novalidate>
+            <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <div class="alerts-controls">
+              <div class="alerts-group">
+                <span class="alerts-label" data-i18n="alertsLangLabel">Language</span>
+                <div class="seg-group" role="radiogroup" aria-label="Alert language">
+                  <button type="button" class="seg-btn active" data-alert-lang="en" aria-pressed="true">English</button>
+                  <button type="button" class="seg-btn" data-alert-lang="pt" aria-pressed="false">Português (BR)</button>
+                  <button type="button" class="seg-btn" data-alert-lang="both" aria-pressed="false" data-i18n="alertsLangBoth">Both</button>
+                </div>
+              </div>
+              <div class="alerts-group">
+                <span class="alerts-label" data-i18n="alertsFreqLabel">Frequency</span>
+                <div class="seg-group" role="radiogroup" aria-label="Alert frequency">
+                  <button type="button" class="seg-btn active" data-alert-cadence="instant" aria-pressed="true" data-i18n="alertsFreqInstant">Every new lesson (3+/week)</button>
+                  <button type="button" class="seg-btn" data-alert-cadence="weekly" aria-pressed="false" data-i18n="alertsFreqWeekly">Weekly recap (1/week)</button>
+                </div>
+              </div>
+            </div>
+            <div class="alerts-input-row">
+              <input id="alertEmail" class="alerts-email-input" type="email" maxlength="128" required placeholder="you@example.com" autocomplete="email" aria-label="Email address" />
+              <button id="alertSubmitBtn" type="submit" class="btn btn-primary btn-burst" data-i18n="alertsSubmit">Get Alerts</button>
+            </div>
+            <label class="alerts-consent">
+              <input id="alertConsent" type="checkbox" required />
+              <span id="alertConsentText" data-i18n="alertsConsentInstant">I understand new lessons drop 3+ times a week (Mon/Wed/Fri + extras) and agree to receive email notifications. Unsubscribe in 1 click anytime.</span>
+            </label>
+            <div id="alertStatus" class="alerts-status" role="status" aria-live="polite" hidden></div>
+          </form>
         </div>
       </section>
 
@@ -1047,7 +1086,7 @@ ${ptLines || "- Coming soon: " + PLAYLIST_PT_URL}
         <p><strong>Effective Date:</strong> ${today}</p>
         <p><strong>thisisguspro.com</strong> is a static informational creator hub operated by Gustavo (ThisIsGusPro). We do not run behavioral ad trackers, do not sell personal data, and do not store payment card numbers on this website.</p>
         <h2>1. Data We Collect</h2>
-        <p>This website stores only your optional language (EN/PT-BR), theme (Abyss/Daylight), and privacy notice dismissal locally in your browser's <code>localStorage</code>. All voluntary creator contributions occur directly on third-party payment platforms (Stripe, PayPal, Cash App, Venmo, PIX, or Zelle) under their respective privacy policies.</p>
+        <p>This website stores your optional language (EN/PT-BR), theme (Abyss/Daylight), and privacy notice dismissal locally in your browser's <code>localStorage</code>. If you voluntarily sign up for New Lesson Email Alerts, we store only your email address, chosen language, chosen frequency (3+/week or weekly recap), confirmation status, and consent timestamp in our encrypted Cloudflare D1 subscriber table solely to deliver those alerts. All voluntary creator contributions occur directly on third-party payment platforms (Stripe, PayPal, Cash App, Venmo, PIX, or Zelle) under their respective privacy policies.</p>
         <h2>2. Embedded Video Privacy</h2>
         <p>YouTube lessons load using Google's privacy-enhanced domain (<code>youtube-nocookie.com</code>) only when you explicitly click to play a video.</p>
         <h2>3. Your CCPA/CPRA &amp; LGPD Rights</h2>
@@ -1083,7 +1122,7 @@ ${ptLines || "- Coming soon: " + PLAYLIST_PT_URL}
       pathSlug: "data-deletion.html",
       heading: "Self-Serve Data Deletion (CCPA / LGPD)",
       bodyHtml: `
-        <p>Because <strong>thisisguspro.com</strong> does not require user accounts or store user databases, clearing your browser storage immediately removes your local theme and language preferences.</p>
+        <p><strong>thisisguspro.com</strong> does not require user accounts. Clearing your browser storage immediately removes your local theme and language preferences, and clicking the 1-click <strong>Unsubscribe</strong> link in any lesson alert email permanently deletes your subscriber record from our Cloudflare D1 database immediately.</p>
         <p>If you have emailed us or made a contribution via Stripe or PayPal and want us to delete your email correspondence or support contact details from our records, click the button below or email <a href="mailto:thisisguspro@gmail.com?subject=Data%20Deletion%20Request%20-%20thisisguspro.com">thisisguspro@gmail.com</a>. Verified requests are processed within 15 days (LGPD) / 30 days (CCPA).</p>
         <p><a class="btn btn-primary" href="mailto:thisisguspro@gmail.com?subject=Data%20Deletion%20Request%20-%20thisisguspro.com&body=Please%20delete%20any%20contact%20or%20correspondence%20data%20associated%20with%20my%20email%20address.">Send Data Deletion Request</a></p>`,
     }),

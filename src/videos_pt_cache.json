@@ -1,13 +1,53 @@
 {
   "playlistId": "PLIQ2gCVWdEsc",
   "lang": "pt",
-  "fetchedAt": "2026-12-20T22:05:35.454Z",
+  "fetchedAt": "2026-12-21T17:12:33.932Z",
   "videos": [
+    {
+      "id": "_tNLh6FB33g",
+      "lang": "pt",
+      "title": "4 Truques Psicológicos de Lojas Que Te Fazem Gastar Mais",
+      "description": "Mais aulas gratuitas e formas de apoiar o canal: https://thisisguspro. com/ Entrou em uma loja online pra comprar um item de R$ 49 e saiu gastando R$ 240?",
+      "thumbnail": "https://i4.ytimg.com/vi/_tNLh6FB33g/hqdefault.jpg",
+      "publishedAt": "2026-12-21T15:00:22+00:00",
+      "duration": "",
+      "chapters": [
+        {
+          "time": "00:00",
+          "title": "Como R$ 49 viram um carrinho de R$ 240"
+        },
+        {
+          "time": "00:20",
+          "title": "Truque 1: Escassez falsa e o teste na aba anônima"
+        },
+        {
+          "time": "01:01",
+          "title": "Truque 2: Ancoragem (metade do dobro) e preço chamariz"
+        },
+        {
+          "time": "01:44",
+          "title": "Truque 3: A armadilha do frete grátis"
+        },
+        {
+          "time": "02:29",
+          "title": "Truque 4: Pagamento sem dor, PIX rápido e 12x sem juros"
+        },
+        {
+          "time": "03:16",
+          "title": "Defesa em 3 passos contra compras por impulso"
+        }
+      ],
+      "url": "https://www.youtube.com/watch?v=_tNLh6FB33g",
+      "searchTitle": "4 truques psicologicos de lojas que te fazem gastar mais",
+      "searchChapters": "como r 49 viram um carrinho de r 240 truque 1 escassez falsa e o teste na aba anonima truque 2 ancoragem metade do dobro e preco chamariz truque 3 a armadilha do frete gratis truque 4 pagamento sem dor pix rapido e 12x sem juros defesa em 3 passos contra compras por impulso",
+      "searchTags": "compras por impulso financas pessoais educacao financeira impulse buying personal finance smart shopping this is gus pro",
+      "searchDesc": "mais aulas gratuitas e formas de apoiar o canal https thisisguspro com entrou em uma loja online pra comprar um item de r 49 e saiu gastando r 240"
+    },
     {
       "id": "MlJfUd8jOa8",
       "lang": "pt",
       "title": "Como Empresas Sérias Te Cobram no Cartão Novo Sem Avisar",
-      "description": "Cancelou seu cartão de crédito, recebeu o cartão novo pelo correio e uma assinatura antiga cobrou nele mesmo assim?  Nesta aula gratuita da ThisIsGusPro, explico como funciona a atualização automática das bandeiras (Visa Account Updater e Mastercard Automatic Billing Updater), por que apagar um aplicativo não cancela c",
+      "description": "Mais aulas gratuitas e formas de apoiar o canal: https://thisisguspro. com/ Cancelou seu cartão de crédito, recebeu o cartão novo pelo correio e uma assinatura antiga cobrou nele mesmo assim?",
       "thumbnail": "https://i2.ytimg.com/vi/MlJfUd8jOa8/hqdefault.jpg",
       "publishedAt": "2026-12-20T21:21:19+00:00",
       "duration": "",
@@ -36,8 +76,8 @@
       "url": "https://www.youtube.com/watch?v=MlJfUd8jOa8",
       "searchTitle": "como empresas serias te cobram no cartao novo sem avisar",
       "searchChapters": "a cobranca fantasma no cartao novo por que o cartao novo ainda e cobrado como achar cobrancas escondidas nos ultimos 12 meses como cancelar de verdade e evitar negativacao dois habitos para blindar seu cartao principal",
-      "searchTags": "assinaturas cartao de credito financas pessoais this is gus pro",
-      "searchDesc": "cancelou seu cartao de credito recebeu o cartao novo pelo correio e uma assinatura antiga cobrou nele mesmo assim nesta aula gratuita da thisisguspro explico como funciona a atualizacao automatica das bandeiras visa account updater e mastercard automatic billing updater por que apagar um aplicativo nao cancela c"
+      "searchTags": "assinaturas cartao de credito financas pessoais subscriptions credit card tips personal finance this is gus pro",
+      "searchDesc": "mais aulas gratuitas e formas de apoiar o canal https thisisguspro com cancelou seu cartao de credito recebeu o cartao novo pelo correio e uma assinatura antiga cobrou nele mesmo assim"
     }
   ]
 }
