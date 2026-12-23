@@ -454,20 +454,21 @@ function renderVideoCards(videos, lang = "en") {
     return `<div class="fx-card video-empty">${esc(emptyMsg)}</div>`;
   }
   const watchLabel = lang === "pt" ? "Assistir Aqui" : "Watch Here";
+  const ytLabel = lang === "pt" ? "Assistir no YouTube" : "Watch on YouTube";
   return videos
     .map(
       (v) => `
         <article class="fx-card video-card" data-tint="1.6">
-          <div class="video-thumb-wrap">
+          <a class="video-thumb-wrap" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(v.title)}">
             <img src="${esc(v.thumbnail)}" alt="${esc(v.title)}" loading="lazy" width="480" height="270" />
-          </div>
+          </a>
           <div class="video-body">
             ${v.publishedAt ? `<div class="video-date">${esc(formatDate(v.publishedAt, lang))}</div>` : ""}
             <h3 class="video-title">${esc(v.title)}</h3>
             ${v.description ? `<p class="video-desc">${esc(v.description)}</p>` : ""}
             <div class="card-actions">
-              <button type="button" class="btn btn-primary btn-burst" data-video-id="${esc(v.id)}" data-video-title="${esc(v.title)}">${esc(watchLabel)}</button>
-              <a class="btn btn-secondary" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">YouTube</a>
+              <a class="btn btn-primary btn-burst" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${esc(ytLabel)}</a>
+              <button type="button" class="btn btn-secondary" data-video-id="${esc(v.id)}" data-video-title="${esc(v.title)}" data-video-url="${esc(v.url)}">${esc(watchLabel)}</button>
             </div>
           </div>
         </article>`
@@ -525,7 +526,7 @@ function renderStaticVideoPage(v, cssHash) {
       ${v.publishedAt ? `<div class="video-date">${esc(formatDate(v.publishedAt, v.lang))}</div>` : ""}
       <h1 style="margin-top:8px;">${esc(v.title)}</h1>
       <div style="margin:20px 0;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:1px solid var(--border);">
-        <iframe style="width:100%;height:100%;border:0;" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}" title="${esc(v.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        <iframe style="width:100%;height:100%;border:0;" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?rel=0" title="${esc(v.title)}" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
       </div>
       ${v.description ? `<p>${esc(v.description)}</p>` : ""}
       ${chapterListHtml}
@@ -975,9 +976,12 @@ ${buildJsonLd(allVideos)}
     <div class="modal-box">
       <div class="modal-bar">
         <strong id="videoModalTitle">ThisIsGusPro Video</strong>
-        <button id="videoModalClose" type="button" class="pill-btn" aria-label="Close video player">Close (ESC)</button>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <a id="videoModalYtLink" class="pill-btn" href="https://www.youtube.com/@ThisIsGusPro" target="_blank" rel="noopener noreferrer" data-i18n="openYoutube">Watch on YouTube</a>
+          <button id="videoModalClose" type="button" class="pill-btn" aria-label="Close video player">Close (ESC)</button>
+        </div>
       </div>
-      <iframe id="videoModalFrame" class="modal-frame" src="about:blank" title="ThisIsGusPro Video Player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <iframe id="videoModalFrame" class="modal-frame" src="about:blank" title="ThisIsGusPro Video Player" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
     </div>
   </div>
 

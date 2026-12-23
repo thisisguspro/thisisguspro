@@ -686,6 +686,7 @@ h2 {
 }
 
 .video-thumb-wrap {
+  display: block;
   position: relative;
   aspect-ratio: 16 / 9;
   background: #050912;

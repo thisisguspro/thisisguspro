@@ -35,7 +35,7 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
       videosTitle: "ThisIsGusPro Videos & ProTips",
       openPlaylist: "YouTube Playlist",
       watchHere: "Watch Here",
-      openYoutube: "YouTube",
+      openYoutube: "Watch on YouTube",
       searchPlaceholder: "Search",
       searchAria: "Search videos",
       emptyPlaylist: "No English lessons published yet.",
@@ -108,7 +108,7 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
       videosTitle: "Vídeos ThisIsGusPro e ProTips",
       openPlaylist: "Playlist no YouTube",
       watchHere: "Assistir Aqui",
-      openYoutube: "YouTube",
+      openYoutube: "Assistir no YouTube",
       searchPlaceholder: "Buscar",
       searchAria: "Buscar vídeos",
       emptyPlaylist: "Nenhuma aula em português publicada ainda.",
@@ -316,16 +316,16 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
       .map(
         (v) => `
           <article class="fx-card video-card" data-tint="1.6">
-            <div class="video-thumb-wrap">
+            <a class="video-thumb-wrap" href="${escHtml(v.url)}" target="_blank" rel="noopener noreferrer" aria-label="${escHtml(v.title)}">
               <img src="${escHtml(v.thumbnail)}" alt="${escHtml(v.title)}" loading="lazy" width="480" height="270" />
-            </div>
+            </a>
             <div class="video-body">
               ${v.publishedAt ? `<div class="video-date">${escHtml(formatDate(v.publishedAt, lang))}</div>` : ""}
               <h3 class="video-title">${escHtml(v.title)}</h3>
               ${v.description ? `<p class="video-desc">${escHtml(v.description)}</p>` : ""}
               <div class="card-actions">
-                <button type="button" class="btn btn-primary btn-burst" data-video-id="${escHtml(v.id)}" data-video-title="${escHtml(v.title)}">${escHtml(dict.watchHere)}</button>
-                <a class="btn btn-secondary" href="${escHtml(v.url)}" target="_blank" rel="noopener noreferrer">${escHtml(dict.openYoutube)}</a>
+                <a class="btn btn-primary btn-burst" href="${escHtml(v.url)}" target="_blank" rel="noopener noreferrer">${escHtml(dict.openYoutube)}</a>
+                <button type="button" class="btn btn-secondary" data-video-id="${escHtml(v.id)}" data-video-title="${escHtml(v.title)}" data-video-url="${escHtml(v.url)}">${escHtml(dict.watchHere)}</button>
               </div>
             </div>
           </article>`
@@ -799,19 +799,25 @@ import { initKrakenEngine } from "/kraken-sdf-engine.js";
     if (playBtn) {
       const vid = playBtn.getAttribute("data-video-id");
       const title = playBtn.getAttribute("data-video-title") || "ThisIsGusPro Video";
-      openVideoModal(vid, title);
+      const url = playBtn.getAttribute("data-video-url") || "";
+      openVideoModal(vid, title, url);
     }
   });
 
   const modal = document.getElementById("videoModal");
   const modalTitle = document.getElementById("videoModalTitle");
+  const modalYtLink = document.getElementById("videoModalYtLink");
   const modalFrame = document.getElementById("videoModalFrame");
   const modalClose = document.getElementById("videoModalClose");
 
-  function openVideoModal(videoId, title) {
+  function openVideoModal(videoId, title, url) {
     if (!modal || !modalFrame || !videoId) return;
     if (modalTitle) modalTitle.textContent = title;
-    modalFrame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`;
+    if (modalYtLink) {
+      modalYtLink.href = url || `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+    }
+    // Never pass autoplay=1: YouTube excludes autoplay embeds from views & YPP watch hours.
+    modalFrame.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?rel=0`;
     modal.classList.add("open");
     modal.setAttribute("aria-hidden", "false");
   }
